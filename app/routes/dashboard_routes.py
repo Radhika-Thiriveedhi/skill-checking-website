@@ -150,5 +150,6 @@ def dashboard_summary_api():
             "assessments": Assessment.query.filter_by(is_published=True).count(),
             "tasks": PracticalTask.query.filter_by(is_active=True).count(),
             "organizations": Organization.query.filter_by(is_verified=True).count(),
+            "certificates_total": Certificate.query.filter_by(is_valid=True).count(),
         }
     )
