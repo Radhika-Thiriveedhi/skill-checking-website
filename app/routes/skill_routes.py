@@ -1,6 +1,6 @@
 """Skill catalog and candidate skill profile routes."""
 
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 from extensions import db
 from app.forms.skill_forms import CandidateSkillForm, SkillForm
@@ -105,3 +105,34 @@ def remove_my_skill(cs_id: int):
     if remove_candidate_skill(current_user.id, cs_id):
         flash("Removed skill from profile.", "info")
     return redirect(url_for("skills.candidate_skills"))
+
+
+
+@skill_bp.route("/api/list")
+def api_skill_list():
+    cat_id = request.args.get("category", type=int)
+    query = Skill.query.filter_by(is_active=True)
+    if cat_id:
+        query = query.filter_by(category_id=cat_id)
+    items = query.order_by(Skill.name.asc()).all()
+    return jsonify(
+        {
+            "count": len(items),
+            "skills": [
+                {
+                    "id": s.id,
+                    "name": s.name,
+                    "slug": s.slug,
+                    "difficulty": s.difficulty_level,
+                    "passing_threshold": s.passing_score_threshold,
+                }
+                for s in items
+            ],
+        }
+    )
+
+
+@skill_bp.route("/api/categories")
+def api_skill_categories():
+    cats = SkillCategory.query.order_by(SkillCategory.name.asc()).all()
+    return jsonify({"count": len(cats), "categories": [{"id": c.id, "name": c.name} for c in cats]})
