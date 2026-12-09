@@ -112,3 +112,14 @@ def revoke_verification(verification_id: int, actor_id: int, reason: str = "") -
     log_activity(actor_id, "revoked_verification", "skill_verification", record.id, reason or "Revoked")
     db.session.commit()
     return True
+
+
+
+def get_verification_tier_distribution() -> dict:
+    """Return counts of active verifications grouped by tier."""
+    from app.utils.constants import VERIFICATION_LEVELS
+
+    return {
+        tier: SkillVerification.query.filter_by(status="verified", verification_level=tier).count()
+        for tier in VERIFICATION_LEVELS
+    }
