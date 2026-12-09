@@ -1,0 +1,36 @@
+{% macro render_centered_card(col_class="col-lg-8", pad_class="p-4 p-md-5") %}
+<div class="row justify-content-center">
+  <div class="{{ col_class }}">
+    <div class="sp-card {{ pad_class }}">
+      {{ caller() }}
+    </div>
+  </div>
+</div>
+{% endmacro %}
+
+{% macro render_stat_tile(label, value, variant="", col_class="col-6 col-lg-3") %}
+<div class="{{ col_class }}">
+  <div class="sp-stat-tile{{ ' ' ~ variant if variant else '' }}">
+    <div class="small text-muted">{{ label }}</div>
+    <div class="sp-stat-value">{{ value }}</div>
+  </div>
+</div>
+{% endmacro %}
+
+{% macro render_verified_seal(v) %}
+<div class="sp-verified-seal d-flex justify-content-between align-items-center">
+  <div>
+    <div class="fw-bold">{{ v.badge_title }}</div>
+    <div class="small font-mono text-muted">{{ v.verification_code }}</div>
+  </div>
+  <span class="sp-badge sp-badge-pine">{{ v.score_achieved|round(1) }}%</span>
+</div>
+{% endmacro %}
+
+{% macro render_stat_row(items, default_col="col-6 col-lg-3") %}
+<div class="row g-3 mb-4">
+  {% for label, value, variant in items %}
+    {{ render_stat_tile(label, value, variant, default_col) }}
+  {% endfor %}
+</div>
+{% endmacro %}
