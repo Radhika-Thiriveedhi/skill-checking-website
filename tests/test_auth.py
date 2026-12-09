@@ -100,3 +100,29 @@ def test_role_switch_via_login_helper(client):
     assert client.get("/dashboard/candidate").status_code == 200
     login_as(client, "admin@skillproof.io", "Admin@123")
     assert client.get("/dashboard/admin").status_code == 200
+
+
+
+def test_duplicate_registration_and_deactivated_login_blocked(client, app):
+    from extensions import db
+
+    dup = client.post(
+        "/auth/register/candidate",
+        data={
+            "full_name": "Duplicate User",
+            "username": "rohan_deshmukh",
+            "email": "unique_new@example.com",
+            "password": "Password@123",
+            "confirm_password": "Password@123",
+        },
+        follow_redirects=True,
+    )
+    assert b"already taken" in dup.data
+
+    with app.app_context():
+        user = User.query.filter_by(email="ananya.iyer@example.com").first()
+        user.is_active = False
+        db.session.commit()
+
+    blocked = login_as(client, "ananya.iyer@example.com", "Candidate@123")
+    assert b"deactivated" in blocked.data
