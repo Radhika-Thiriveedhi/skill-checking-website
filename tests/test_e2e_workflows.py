@@ -97,3 +97,14 @@ def test_e2e_admin_governance_org_onboarding_and_role_change(client, app):
     res = client.post(f"/admin/users/{dev_id}/role", data={"role": "evaluator"}, follow_redirects=True)
     assert res.status_code == 200 and b"Evaluator" in res.data
     assert client.get("/admin/api/overview").status_code == 200
+
+
+def test_e2e_admin_cannot_self_deactivate(client, app):
+    login_as(client, "admin@skillproof.io", "Admin@123")
+    with app.app_context():
+        from app.models import User
+
+        admin_user = User.query.filter_by(email="admin@skillproof.io").first()
+        admin_id = admin_user.id
+    res = client.post(f"/admin/users/{admin_id}/toggle", follow_redirects=True)
+    assert b"cannot deactivate your own active admin account" in res.data
