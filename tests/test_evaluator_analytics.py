@@ -40,3 +40,10 @@ def test_evaluator_summary_api_rbac_and_payload(client):
     payload = res.get_json()
     assert payload["total"] >= 1
     assert "approved" in payload["decisions"]
+
+
+
+def test_evaluator_telemetry_accessible_to_super_admin(client):
+    login_as(client, "admin@skillproof.io", "Admin@123")
+    res = client.get("/evaluations/api/summary")
+    assert res.status_code == 200 and "my_average_percentage" in res.get_json()
