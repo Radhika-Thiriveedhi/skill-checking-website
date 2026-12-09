@@ -1,6 +1,6 @@
 """Organization listing, creation, editing, and member management routes."""
 
-from flask import Blueprint, abort, flash, redirect, render_template, url_for
+from flask import Blueprint, abort, flash, jsonify, redirect, render_template, url_for
 from flask_login import current_user, login_required
 from extensions import db
 from app.forms.organization_forms import OrganizationForm, OrganizationMemberForm
@@ -90,3 +90,28 @@ def organization_members(org_id: int):
         return redirect(url_for("organizations.organization_members", org_id=org.id))
 
     return render_template("organizations/organization_members.html", organization=org, form=form)
+
+
+
+@organization_bp.route("/api/list")
+@login_required
+def api_organization_list():
+    orgs = Organization.query.order_by(Organization.name.asc()).all()
+    return jsonify(
+        {
+            "count": len(orgs),
+            "organizations": [
+                {"id": o.id, "name": o.name, "industry": o.industry, "is_verified": o.is_verified}
+                for o in orgs
+            ],
+        }
+    )
+
+
+@organization_bp.route("/<int:org_id>/api/stats")
+@login_required
+def api_organization_stats(org_id: int):
+    org = db.session.get(Organization, org_id)
+    if not org:
+        return jsonify({"error": "Not found"}), 404
+    return jsonify({"organization_id": org.id, "name": org.name, "stats": get_organization_stats(org.id)})
