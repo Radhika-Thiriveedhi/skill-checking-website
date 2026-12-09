@@ -1,4 +1,4 @@
-"""Regression tests for candidate readiness services, APIs, and URL normalization."""
+"""Comprehensive tests for candidate readiness scoring, history APIs, and URL validation."""
 from app.models import Skill, User
 from app.services.candidate_service import compute_candidate_readiness_score, get_verified_skill_ratio
 from tests.conftest import login_as
