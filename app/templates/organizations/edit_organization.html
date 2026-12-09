@@ -1,18 +1,6 @@
 {% extends "base.html" %}
-{% from "partials/_ui_macros.html" import render_centered_card %}
+{% from "partials/_ui_macros.html" import render_form_card %}
 {% from "partials/_form_macros.html" import render_organization_fields %}
 {% block title %}Edit {{ organization.name }} · SkillProof{% endblock %}
 {% block page_heading %}Edit {{ organization.name }}{% endblock %}
-
-{% block app_content %}
-{% call render_centered_card("col-lg-7", "p-4") %}
-  <form method="POST">
-    {{ form.hidden_tag() }}
-    {{ render_organization_fields(form) }}
-    <div class="mt-4 d-flex gap-2">
-      <button type="submit" class="btn btn-primary">Update Organization</button>
-      <a href="{{ url_for('organizations.organization_details', org_id=organization.id) }}" class="btn btn-warm">Cancel</a>
-    </div>
-  </form>
-{% endcall %}
-{% endblock %}
+{% block app_content %}{{ render_form_card(form, render_organization_fields, "Update Organization", url_for('organizations.organization_details', org_id=organization.id), "col-lg-7", "p-4") }}{% endblock %}

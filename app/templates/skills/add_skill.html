@@ -1,18 +1,6 @@
 {% extends "base.html" %}
-{% from "partials/_ui_macros.html" import render_centered_card %}
+{% from "partials/_ui_macros.html" import render_form_card %}
 {% from "partials/_form_macros.html" import render_skill_fields %}
 {% block title %}Add Skill · SkillProof{% endblock %}
 {% block page_heading %}Add Verifiable Skill{% endblock %}
-
-{% block app_content %}
-{% call render_centered_card("col-lg-7", "p-4") %}
-  <form method="POST">
-    {{ form.hidden_tag() }}
-    {{ render_skill_fields(form) }}
-    <div class="mt-4 d-flex gap-2">
-      <button type="submit" class="btn btn-primary">Save Skill</button>
-      <a href="{{ url_for('skills.skill_list') }}" class="btn btn-warm">Cancel</a>
-    </div>
-  </form>
-{% endcall %}
-{% endblock %}
+{% block app_content %}{{ render_form_card(form, render_skill_fields, "Save Skill", url_for('skills.skill_list'), "col-lg-7", "p-4") }}{% endblock %}
