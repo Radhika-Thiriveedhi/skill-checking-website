@@ -36,4 +36,6 @@ def mark_all():
 @login_required
 def unread_count_api():
     """Return unread and total notifications JSON for the signed-in user."""
-    return jsonify(get_unread_summary(current_user.id))
+    payload = get_unread_summary(current_user.id)
+    payload["user_id"] = current_user.id
+    return jsonify(payload)
