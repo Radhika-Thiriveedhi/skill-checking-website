@@ -26,3 +26,12 @@ def test_assessments_list_json_api(client):
     data = res.get_json()
     assert data["count"] >= 1
     assert all(a["is_published"] for a in data["assessments"])
+
+
+def test_candidates_directory_json_api_rbac(client):
+    login_as(client, "rohan.deshmukh@example.com", "Candidate@123")
+    assert client.get("/candidates/api/list").status_code == 403
+    login_as(client, "arjun.menon@kaverisystems.in", "Evaluator@123")
+    res = client.get("/candidates/api/list?verified_only=1")
+    assert res.status_code == 200
+    assert res.get_json()["count"] >= 1

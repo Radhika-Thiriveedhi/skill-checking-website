@@ -1,6 +1,6 @@
 """Candidate directory, search, and candidate assessment history routes."""
 
-from flask import Blueprint, abort, render_template, request
+from flask import Blueprint, abort, jsonify, render_template, request
 from flask_login import current_user, login_required
 from extensions import db
 from app.models.skill import Skill
@@ -58,3 +58,21 @@ def candidate_assessments(candidate_id: int):
     if not summary["candidate"]:
         abort(404)
     return render_template("candidates/candidate_assessments.html", summary=summary)
+
+
+
+@candidate_bp.route("/api/list")
+@role_required(ROLE_EVALUATOR, ROLE_ORG_ADMIN, ROLE_SUPER_ADMIN)
+def api_candidate_list():
+    q = request.args.get("q", "").strip()
+    verified_only = request.args.get("verified_only") == "1"
+    rows = search_candidates(q, None, verified_only)
+    return jsonify(
+        {
+            "count": len(rows),
+            "candidates": [
+                {"id": u.id, "full_name": u.full_name, "username": u.username}
+                for u in rows
+            ],
+        }
+    )
