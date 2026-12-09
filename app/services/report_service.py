@@ -1,5 +1,6 @@
 """Analytics, skill reports, organization metrics, and ReportLab PDF report exports."""
 
+import csv
 import os
 from flask import current_app
 from reportlab.lib import colors
@@ -15,6 +16,7 @@ from app.models.skill import Skill
 from app.models.skill_verification import SkillVerification
 from app.models.user import User
 from app.utils.date_helpers import format_date, utc_now
+from app.utils.validators import sanitize_csv_cell
 
 
 def build_candidate_report(candidate_id: int) -> dict:
@@ -260,3 +262,25 @@ def export_assessment_report_pdf(assessment_id: int) -> str:
     c.showPage()
     c.save()
     return pdf_path
+
+
+
+def export_skill_analysis_csv(export_dir: str) -> str:
+    """Export platform skill verification breakdown to a formula-safe CSV file."""
+    os.makedirs(export_dir, exist_ok=True)
+    csv_path = os.path.join(export_dir, "skill_analysis_summary.csv")
+    rows = build_skill_analysis()
+    with open(csv_path, "w", newline="", encoding="utf-8") as fh:
+        writer = csv.writer(fh)
+        writer.writerow(["Skill", "Category", "Verified Candidates", "Average Score %"])
+        for row in rows:
+            cat_name = row["skill"].category.name if row["skill"].category else "General"
+            writer.writerow(
+                [
+                    sanitize_csv_cell(row["skill"].name),
+                    sanitize_csv_cell(cat_name),
+                    row["verified_count"],
+                    row["avg_score"],
+                ]
+            )
+    return csv_path
