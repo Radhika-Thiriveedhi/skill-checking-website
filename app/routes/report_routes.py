@@ -1,6 +1,6 @@
 """Analytics, candidate/assessment reports, Chart.js API, and PDF export routes."""
 
-from flask import Blueprint, abort, jsonify, render_template, request, send_file
+from flask import Blueprint, abort, current_app, jsonify, render_template, request, send_file
 from flask_login import current_user, login_required
 from extensions import db
 from app.models.assessment import Assessment
@@ -8,6 +8,7 @@ from app.models.organization import Organization
 from app.models.user import User
 from app.services.report_service import (
     build_assessment_report,
+    export_skill_analysis_csv,
     build_candidate_report,
     build_organization_report,
     build_skill_analysis,
@@ -124,3 +125,14 @@ def charts_api():
             "avg_scores": [r["avg_score"] for r in skill_rows],
         }
     )
+
+
+
+@report_bp.route("/export/skill-analysis.csv")
+@login_required
+def export_skill_csv():
+    """Download formula-sanitized skill verification analytics as CSV."""
+    if current_user.role not in ("evaluator", "org_admin", "super_admin"):
+        abort(403)
+    csv_path = export_skill_analysis_csv(current_app.config["REPORT_FOLDER"])
+    return send_file(csv_path, mimetype="text/csv", as_attachment=True, download_name="skillproof_skill_analysis.csv")
