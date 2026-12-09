@@ -5,6 +5,7 @@ from flask_login import current_user, login_required
 from extensions import db
 from app.forms.assessment_forms import AssessmentForm
 from app.models.assessment import Assessment
+from app.models.assessment_attempt import AssessmentAttempt
 from app.models.organization import Organization
 from app.models.skill import Skill
 from app.services.assessment_service import create_assessment, update_assessment
@@ -136,5 +137,28 @@ def api_assessment_list():
                 }
                 for a in items
             ],
+        }
+    )
+
+
+
+@assessment_bp.route("/<int:assessment_id>/api/stats")
+@login_required
+def assessment_stats_api(assessment_id: int):
+    """Return completion and pass-rate metrics for a published or owned assessment."""
+    assessment = db.session.get(Assessment, assessment_id)
+    if not assessment:
+        abort(404)
+    attempts = AssessmentAttempt.query.filter_by(assessment_id=assessment.id).all()
+    completed = [a for a in attempts if a.status in ("submitted", "graded")]
+    passed = [a for a in completed if a.passed]
+    pass_rate = round((len(passed) / len(completed)) * 100.0, 1) if completed else 0.0
+    return jsonify(
+        {
+            "assessment_id": assessment.id,
+            "attempts_total": len(attempts),
+            "completed": len(completed),
+            "passed": len(passed),
+            "pass_rate": pass_rate,
         }
     )
