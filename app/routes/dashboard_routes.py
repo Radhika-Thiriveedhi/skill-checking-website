@@ -1,6 +1,6 @@
 """Role-specific workspace dashboard routes."""
 
-from flask import Blueprint, redirect, render_template, url_for
+from flask import Blueprint, jsonify, redirect, render_template, url_for
 from flask_login import current_user, login_required
 from app.models.activity_log import ActivityLog
 from app.models.assessment import Assessment
@@ -135,4 +135,20 @@ def admin_dashboard():
         stats=stats,
         recent_logs=recent_logs,
         organizations=organizations,
+    )
+
+
+
+@dashboard_bp.route("/api/summary")
+@login_required
+def dashboard_summary_api():
+    """Return high-level role-appropriate counts for the current dashboard session."""
+    return jsonify(
+        {
+            "role": current_user.role,
+            "username": current_user.username,
+            "assessments": Assessment.query.filter_by(is_published=True).count(),
+            "tasks": PracticalTask.query.filter_by(is_active=True).count(),
+            "organizations": Organization.query.filter_by(is_verified=True).count(),
+        }
     )
