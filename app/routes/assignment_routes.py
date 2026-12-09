@@ -1,6 +1,6 @@
 """Assessment assignment routes for evaluators and organization admins."""
 
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 from extensions import db
 from app.forms.assignment_forms import AssignmentForm
@@ -71,3 +71,15 @@ def assignment_details(assignment_id: int):
     if current_user.role == "candidate" and assignment.candidate_id != current_user.id:
         abort(403)
     return render_template("assignments/assignment_details.html", assignment=assignment)
+
+
+
+@assignment_bp.route("/api/summary")
+@role_required(ROLE_EVALUATOR, ROLE_ORG_ADMIN, ROLE_SUPER_ADMIN)
+def assignment_summary_api():
+    """Return role-restricted assessment assignment counts broken down by status."""
+    rows = AssessmentAssignment.query.all()
+    counts = {}
+    for row in rows:
+        counts[row.status] = counts.get(row.status, 0) + 1
+    return jsonify({"total": len(rows), "by_status": counts})
