@@ -45,3 +45,16 @@ def test_attempt_history_items_include_attempt_number(client):
     data = client.get("/attempts/api/my-history").get_json()
     for item in data["attempts"]:
         assert "attempt_number" in item and "percentage" in item
+
+
+
+def test_skill_details_api_and_404(client, app):
+    login_as(client, "rohan.deshmukh@example.com", "Candidate@123")
+    with app.app_context():
+        sk_id = Skill.query.first().id
+
+    ok = client.get(f"/skills/{sk_id}/api/details")
+    assert ok.status_code == 200
+    body = ok.get_json()
+    assert body["skill_id"] == sk_id and "passing_threshold" in body
+    assert client.get("/skills/999999/api/details").status_code == 404
