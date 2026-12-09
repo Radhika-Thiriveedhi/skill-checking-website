@@ -1,0 +1,13 @@
+[project]
+name = "skillproof"
+version = "1.2.0"
+description = "Practical developer skill verification, rubric assessment, and credential audit platform"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
