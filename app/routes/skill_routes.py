@@ -10,6 +10,7 @@ from app.models.skill_category import SkillCategory
 from app.services.skill_service import (
     add_candidate_skill,
     create_skill,
+    get_skill_pass_summary,
     remove_candidate_skill,
     update_skill,
 )
@@ -136,3 +137,18 @@ def api_skill_list():
 def api_skill_categories():
     cats = SkillCategory.query.order_by(SkillCategory.name.asc()).all()
     return jsonify({"count": len(cats), "categories": [{"id": c.id, "name": c.name} for c in cats]})
+
+
+
+@skill_bp.route("/<int:skill_id>/api/details")
+@login_required
+def skill_details_api(skill_id: int):
+    """Return skill metadata alongside verification pass summary JSON."""
+    skill = db.session.get(Skill, skill_id)
+    if not skill:
+        abort(404)
+    summary = get_skill_pass_summary(skill.id)
+    summary["name"] = skill.name
+    summary["difficulty_level"] = skill.difficulty_level
+    summary["passing_threshold"] = skill.passing_score_threshold
+    return jsonify(summary)
