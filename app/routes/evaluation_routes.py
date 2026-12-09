@@ -1,6 +1,6 @@
 """Evaluator review queue, rubric grading, and evaluation history routes."""
 
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 from extensions import db
 from app.forms.evaluation_forms import EvaluationForm
@@ -140,3 +140,11 @@ def evaluation_history():
     else:
         evaluations = Evaluation.query.order_by(Evaluation.evaluated_at.desc()).all()
     return render_template("evaluations/evaluation_history.html", evaluations=evaluations)
+
+
+
+@evaluation_bp.route("/api/rubric-presets")
+@role_required(ROLE_EVALUATOR, ROLE_ORG_ADMIN, ROLE_SUPER_ADMIN)
+def rubric_presets_api():
+    """Expose standardized skill rubric templates as JSON for evaluator tools."""
+    return jsonify({"count": len(RUBRIC_PRESETS), "presets": RUBRIC_PRESETS})
