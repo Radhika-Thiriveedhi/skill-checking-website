@@ -48,11 +48,7 @@ def question_list(assessment_id: int):
 @question_bp.route("/add", methods=["GET", "POST"])
 @role_required(ROLE_EVALUATOR, ROLE_ORG_ADMIN, ROLE_SUPER_ADMIN)
 def add_question(assessment_id: int):
-    assessment = db.session.get(Assessment, assessment_id)
-    if not assessment:
-        abort(404)
-    if not can_edit_assessment(current_user, assessment):
-        abort(403)
+    assessment = _load_editable_assessment(assessment_id)
 
     form = QuestionForm()
     if form.validate_on_submit():
@@ -90,12 +86,7 @@ def edit_question(assessment_id: int, question_id: int):
 @question_bp.route("/<int:question_id>/delete", methods=["POST"])
 @role_required(ROLE_EVALUATOR, ROLE_ORG_ADMIN, ROLE_SUPER_ADMIN)
 def remove_question(assessment_id: int, question_id: int):
-    assessment = db.session.get(Assessment, assessment_id)
-    question = db.session.get(AssessmentQuestion, question_id)
-    if not assessment or not question or question.assessment_id != assessment.id:
-        abort(404)
-    if not can_edit_assessment(current_user, assessment):
-        abort(403)
+    assessment, question = _load_editable_question(assessment_id, question_id)
     delete_question(question)
     flash("Question deleted.", "info")
     return redirect(url_for("questions.question_list", assessment_id=assessment.id))
