@@ -178,3 +178,22 @@ def get_evaluation_backlog_counts() -> dict:
     ).count()
     attempts = AssessmentAttempt.query.filter_by(status="submitted").count()
     return {"pending_submissions": subs, "pending_attempts": attempts, "total_queue": subs + attempts}
+
+
+
+def get_decision_distribution() -> dict[str, int]:
+    """Return counts of recorded evaluations grouped by rubric decision."""
+    counts = {"approved": 0, "needs_improvement": 0, "rejected": 0}
+    for row in Evaluation.query.all():
+        key = row.decision or "needs_improvement"
+        counts[key] = counts.get(key, 0) + 1
+    return counts
+
+
+
+def get_evaluator_average_score(evaluator_id: int) -> float:
+    """Compute average percentage score awarded by a given evaluator."""
+    rows = Evaluation.query.filter_by(evaluator_id=evaluator_id).all()
+    if not rows:
+        return 0.0
+    return round(sum(float(ev.percentage or 0.0) for ev in rows) / len(rows), 1)
