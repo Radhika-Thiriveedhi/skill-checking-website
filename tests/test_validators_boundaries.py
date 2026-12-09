@@ -19,3 +19,10 @@ def test_url_extension_and_score_bounds(app):
     assert validate_score_bounds(-5, 30) == 0.0
     assert validate_score_bounds("bad", 30) == 0.0
     assert slugify_text("Python & Async!") == "python-async"
+
+
+def test_unique_slug_increments_counter(app):
+    with app.app_context():
+        existing = Skill.query.first()
+        slug2 = unique_slug(Skill, existing.name)
+        assert slug2.startswith(existing.slug) and slug2 != existing.slug
