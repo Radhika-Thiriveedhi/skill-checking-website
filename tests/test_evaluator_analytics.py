@@ -65,3 +65,12 @@ def test_assessment_stats_api_metrics_and_404(client, app):
 
 def test_assessment_stats_api_requires_authentication(client):
     assert client.get("/assessments/1/api/stats").status_code == 302
+
+
+
+def test_format_iso_utc_handles_none_and_datetime():
+    from datetime import datetime, timezone
+    from app.utils.date_helpers import format_iso_utc
+
+    assert format_iso_utc(None) == ""
+    assert format_iso_utc(datetime(2026, 12, 9, 6, 30, 0, tzinfo=timezone.utc)) == "2026-12-09T06:30:00Z"
