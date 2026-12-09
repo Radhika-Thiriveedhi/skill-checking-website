@@ -290,3 +290,15 @@ a:hover { color: var(--sp-terracotta); }
     transition-duration: 0.01ms !important;
   }
 }
+
+
+.sp-table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.sp-badge:focus-visible,
+a.sp-card:focus-visible {
+  outline: 2px solid var(--sp-pine);
+  outline-offset: 2px;
+}
