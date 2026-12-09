@@ -29,3 +29,14 @@ def test_reports_views_chart_api_and_pdf_exports(client, app):
     ass_pdf = client.get(f"/reports/export/assessment/{ass_id}")
     assert ass_pdf.status_code == 200
     assert ass_pdf.data[:4] == b"%PDF"
+
+
+
+def test_candidate_blocked_from_exporting_another_candidate_report(client, app):
+    with app.app_context():
+        other = User.query.filter_by(email="ananya.iyer@example.com").first()
+        other_id = other.id
+
+    login_as(client, "rohan.deshmukh@example.com", "Candidate@123")
+    assert client.get(f"/reports/export/candidate/{other_id}").status_code == 403
+    assert client.get("/reports/assessment").status_code == 403
