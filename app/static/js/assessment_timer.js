@@ -4,7 +4,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const timerEl = document.getElementById("assessmentTimer");
   if (!timerEl) return;
 
-  let secondsLeft = parseInt(timerEl.getAttribute("data-seconds-remaining") || "0", 10);
+  let secondsLeft = Math.max(0, parseInt(timerEl.getAttribute("data-seconds-remaining") || "0", 10) || 0);
   const form = document.getElementById("assessmentAttemptForm");
 
   const renderClock = () => {
