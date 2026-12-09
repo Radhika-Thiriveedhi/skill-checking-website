@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Certificates · SkillProof{% endblock %}
+{% block page_heading %}Issued Competency Certificates{% endblock %}
+
+{% block app_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <p class="small text-muted mb-0">Official PDF credentials verifiable by employers via unique certificate IDs.</p>
+  <a href="{{ url_for('certificates.verify_certificate') }}" class="btn btn-sm btn-warm"><i class="bi bi-shield-check me-1"></i> Verify Certificate ID</a>
+</div>
+
+<div class="row g-3">
+  {% for cert in certificates %}
+  <div class="col-md-6 col-lg-4">
+    <div class="sp-card p-4 h-100 d-flex flex-column justify-content-between">
+      <div>
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="sp-badge sp-badge-{{ 'pine' if cert.is_valid else 'crimson' }}">{{ 'Valid' if cert.is_valid else 'Revoked' }}</span>
+          <span class="font-mono small">{{ cert.certificate_code }}</span>
+        </div>
+        <h2 class="h5 mb-1">{{ cert.title }}</h2>
+        <div class="small text-muted mb-2">{{ cert.candidate.full_name }} · {{ cert.level }} ({{ cert.score|round(1) }}%)</div>
+        <div class="small text-muted">Issued {{ cert.issued_at|format_date }}</div>
+      </div>
+      <div class="d-flex gap-2 mt-3">
+        <a href="{{ url_for('certificates.certificate_details', cert_id=cert.id) }}" class="btn btn-sm btn-warm flex-grow-1">Preview</a>
+        <a href="{{ url_for('certificates.download_certificate', cert_id=cert.id) }}" class="btn btn-sm btn-primary"><i class="bi bi-file-earmark-pdf me-1"></i> PDF</a>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="col-12"><div class="sp-card p-4 text-center text-muted">No certificates issued yet.</div></div>
+  {% endfor %}
+</div>
+{% endblock %}

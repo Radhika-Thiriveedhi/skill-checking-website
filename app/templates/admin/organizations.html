@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Admin Organizations · SkillProof{% endblock %}
+{% block page_heading %}Organizations Governance{% endblock %}
+
+{% block app_content %}
+<div class="d-flex justify-content-end mb-3">
+  <a href="{{ url_for('organizations.add_organization') }}" class="btn btn-sm btn-primary">New Organization</a>
+</div>
+<div class="sp-card p-3">
+  <table class="table table-sp">
+    <thead><tr><th>Organization</th><th>Industry</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for o in organizations %}
+      <tr>
+        <td class="fw-bold"><a href="{{ url_for('organizations.organization_details', org_id=o.id) }}">{{ o.name }}</a></td>
+        <td class="small">{{ o.industry }}</td>
+        <td><span class="sp-badge sp-badge-{{ 'pine' if o.is_verified else 'ochre' }}">{{ 'Verified' if o.is_verified else 'Pending' }}</span></td>
+        <td>
+          {% if current_user.is_super_admin %}
+          <form method="POST" action="{{ url_for('admin.verify_organization', org_id=o.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm btn-warm">{{ 'Unverify' if o.is_verified else 'Verify Org' }}</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Assignments · SkillProof{% endblock %}
+{% block page_heading %}Assessment Assignments{% endblock %}
+
+{% block app_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <p class="small text-muted mb-0">Track assigned skill evaluations, deadlines, and completion status.</p>
+  {% if not current_user.is_candidate %}
+    <a href="{{ url_for('assignments.assign_assessment') }}" class="btn btn-primary btn-sm"><i class="bi bi-send me-1"></i> Assign Assessment</a>
+  {% endif %}
+</div>
+
+<div class="sp-card p-3">
+  <div class="table-responsive">
+    <table class="table table-sp">
+      <thead><tr><th>Assessment</th><th>Candidate</th><th>Assigned By</th><th>Due Date</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for a in assignments %}
+        <tr>
+          <td>
+            <div class="fw-bold">{{ a.assessment.title }}</div>
+            <div class="small text-muted">{{ a.assessment.skill.name }}</div>
+          </td>
+          <td>{{ a.candidate.full_name }}</td>
+          <td class="small text-muted">{{ a.assigner.full_name }}</td>
+          <td class="small">{{ a.due_date|format_date }}</td>
+          <td><span class="sp-badge sp-badge-{{ 'pine' if a.status == 'completed' else 'ochre' }}">{{ a.status|replace('_', ' ')|title }}</span></td>
+          <td class="d-flex gap-1">
+            <a href="{{ url_for('assignments.assignment_details', assignment_id=a.id) }}" class="btn btn-sm btn-warm">Details</a>
+            {% if current_user.is_candidate and a.status != 'completed' %}
+              <a href="{{ url_for('attempts.start_assessment', assessment_id=a.assessment_id) }}" class="btn btn-sm btn-terracotta">Start</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-muted">No assessment assignments yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

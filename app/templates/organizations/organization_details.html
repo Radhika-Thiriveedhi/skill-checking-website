@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ organization.name }} · SkillProof{% endblock %}
+{% block page_heading %}{{ organization.name }}{% endblock %}
+
+{% block app_content %}
+<div class="sp-card p-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+    <div>
+      <span class="sp-badge sp-badge-pine mb-2">{{ organization.industry }}</span>
+      <h2 class="h3 mb-1">{{ organization.name }}</h2>
+      <div class="small text-muted mb-2">{{ organization.location or 'Global' }} · {{ organization.contact_email }}</div>
+      <p class="mb-0">{{ organization.description }}</p>
+    </div>
+    {% if can_manage %}
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('organizations.edit_organization', org_id=organization.id) }}" class="btn btn-sm btn-warm">Edit Details</a>
+      <a href="{{ url_for('organizations.organization_members', org_id=organization.id) }}" class="btn btn-sm btn-primary">Manage Members</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-4"><div class="sp-stat-tile"><div class="small text-muted">Active Members</div><div class="sp-stat-value">{{ stats.members_count }}</div></div></div>
+  <div class="col-4"><div class="sp-stat-tile terracotta"><div class="small text-muted">Assessments</div><div class="sp-stat-value">{{ stats.assessments_count }}</div></div></div>
+  <div class="col-4"><div class="sp-stat-tile plum"><div class="small text-muted">Skills Verified</div><div class="sp-stat-value">{{ stats.verifications_count }}</div></div></div>
+</div>
+
+<div class="sp-card p-4">
+  <h3 class="h5 mb-3">Team Members</h3>
+  <table class="table table-sp">
+    <thead><tr><th>Name</th><th>Org Role</th><th>Platform Role</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for m in organization.members %}
+      <tr>
+        <td class="fw-semibold">{{ m.user.full_name }}</td>
+        <td><span class="sp-badge sp-badge-terracotta">{{ m.member_role|title }}</span></td>
+        <td class="small text-muted">{{ m.user.role_label }}</td>
+        <td><span class="sp-badge sp-badge-pine">{{ m.status|title }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Admin Verifications · SkillProof{% endblock %}
+{% block page_heading %}Verification Ledger{% endblock %}
+
+{% block app_content %}
+<div class="sp-card p-3">
+  <table class="table table-sp">
+    <thead><tr><th>Code</th><th>Candidate</th><th>Skill</th><th>Tier</th><th>Score</th><th>Evaluator</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for v in verifications %}
+      <tr>
+        <td class="font-mono small">{{ v.verification_code }}</td>
+        <td class="fw-semibold">{{ v.candidate.full_name }}</td>
+        <td>{{ v.skill.name }}</td>
+        <td>{{ v.verification_level }}</td>
+        <td>{{ v.score_achieved|round(1) }}%</td>
+        <td class="small">{{ v.evaluator.full_name }}</td>
+        <td><span class="sp-badge sp-badge-{{ 'pine' if v.status == 'verified' else 'crimson' }}">{{ v.status|title }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

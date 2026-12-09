@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Evaluation Queue · SkillProof{% endblock %}
+{% block page_heading %}Evaluator Review Queue{% endblock %}
+
+{% block app_content %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="sp-card p-4">
+      <h2 class="h5 mb-3">Pending Practical Project Submissions</h2>
+      {% if pending_submissions %}
+        {% for sub in pending_submissions %}
+        <div class="border rounded p-3 mb-2 d-flex justify-content-between align-items-center">
+          <div>
+            <div class="fw-bold">{{ sub.title }}</div>
+            <div class="small text-muted">{{ sub.candidate.full_name }} · {{ sub.task.skill.name }} · v{{ sub.version_number }}</div>
+          </div>
+          <a href="{{ url_for('evaluations.review_submission', submission_id=sub.id) }}" class="btn btn-sm btn-terracotta">Evaluate</a>
+        </div>
+        {% endfor %}
+      {% else %}
+        <p class="small text-muted mb-0">No pending practical submissions in the queue.</p>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="sp-card p-4">
+      <h2 class="h5 mb-3">Attempts Awaiting Subjective Grading</h2>
+      {% if pending_attempts %}
+        {% for att in pending_attempts %}
+        <div class="border rounded p-3 mb-2 d-flex justify-content-between align-items-center">
+          <div>
+            <div class="fw-bold">{{ att.assessment.title }}</div>
+            <div class="small text-muted">{{ att.candidate.full_name }} · Objective: {{ att.objective_score }}</div>
+          </div>
+          <a href="{{ url_for('evaluations.review_attempt', attempt_id=att.id) }}" class="btn btn-sm btn-primary">Grade</a>
+        </div>
+        {% endfor %}
+      {% else %}
+        <p class="small text-muted mb-0">All assessment attempts are graded.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

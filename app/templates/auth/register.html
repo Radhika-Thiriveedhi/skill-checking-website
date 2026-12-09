@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Create Account · SkillProof{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-6">
+      <div class="sp-card p-4 p-md-5">
+        <span class="sp-badge sp-badge-terracotta mb-2">Join SkillProof</span>
+        <h1 class="h3 mb-2">Create Your Platform Account</h1>
+        <p class="small text-muted mb-4">Or choose a dedicated onboarding path:
+          <a href="{{ url_for('auth.candidate_register') }}">Candidate Form</a> ·
+          <a href="{{ url_for('auth.evaluator_register') }}">Evaluator Form</a>
+        </p>
+
+        <form method="POST" novalidate>
+          {{ form.hidden_tag() }}
+          <div class="row g-3">
+            <div class="col-md-6">
+              {{ form.full_name.label(class="form-label") }}
+              {{ form.full_name(class="form-control", placeholder="Full name") }}
+              {% for err in form.full_name.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              {{ form.username.label(class="form-label") }}
+              {{ form.username(class="form-control", placeholder="e.g. ananya_dev") }}
+              {% for err in form.username.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-12">
+              {{ form.email.label(class="form-label") }}
+              {{ form.email(class="form-control", placeholder="you@domain.com") }}
+              {% for err in form.email.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              {{ form.role.label(class="form-label") }}
+              {{ form.role(class="form-select") }}
+            </div>
+            <div class="col-md-6">
+              {{ form.organization_name.label(class="form-label") }}
+              {{ form.organization_name(class="form-control", placeholder="Optional studio / company") }}
+            </div>
+            <div class="col-md-6">
+              {{ form.password.label(class="form-label") }}
+              {{ form.password(class="form-control") }}
+              {% for err in form.password.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              {{ form.confirm_password.label(class="form-label") }}
+              {{ form.confirm_password(class="form-control") }}
+              {% for err in form.confirm_password.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary w-100 mt-4">Create SkillProof Account</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

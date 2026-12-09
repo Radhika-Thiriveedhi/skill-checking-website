@@ -1,0 +1,98 @@
+/* Dashboard Shell & Sidebar */
+
+.sp-app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sp-sidebar {
+  width: 262px;
+  background: var(--sp-sidebar);
+  color: #E7E5E4;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem 0.9rem;
+  border-right: 1px solid #2D2723;
+}
+
+.sp-sidebar .sp-nav-section {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--sp-sidebar-muted);
+  padding: 0.85rem 0.75rem 0.35rem;
+}
+
+.sp-sidebar .sp-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.56rem 0.8rem;
+  border-radius: 8px;
+  color: #D6D3D1;
+  font-size: 0.9rem;
+  font-weight: 500;
+  margin-bottom: 2px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.sp-sidebar .sp-nav-link:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: #FFFFFF;
+}
+
+.sp-sidebar .sp-nav-link.active {
+  background: var(--sp-terracotta);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.sp-main-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sp-topbar {
+  background: var(--sp-surface);
+  border-bottom: 1px solid var(--sp-border);
+  padding: 0.75rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.sp-stat-tile {
+  background: var(--sp-surface);
+  border: 1px solid var(--sp-border);
+  border-radius: var(--radius-md);
+  padding: 1.15rem 1.25rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.sp-stat-tile::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: var(--sp-pine);
+}
+
+.sp-stat-tile.terracotta::before { background: var(--sp-terracotta); }
+.sp-stat-tile.ochre::before { background: var(--sp-ochre); }
+.sp-stat-tile.plum::before { background: var(--sp-plum); }
+
+.sp-stat-value {
+  font-family: var(--font-serif);
+  font-size: 1.85rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--sp-ink);
+}

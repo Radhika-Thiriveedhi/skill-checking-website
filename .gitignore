@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.Python
+venv/
+.venv/
+env/
+
+# Flask / Instance / Database
+instance/*.db
+instance/*.sqlite
+*.db
+.env
+
+# Uploads & Exports (keep directory structure)
+uploads/candidate_resumes/*
+!uploads/candidate_resumes/.gitkeep
+uploads/project_submissions/*
+!uploads/project_submissions/.gitkeep
+uploads/assessment_attachments/*
+!uploads/assessment_attachments/.gitkeep
+uploads/profile_images/*
+!uploads/profile_images/.gitkeep
+exports/candidate_reports/*
+!exports/candidate_reports/.gitkeep
+exports/assessment_reports/*
+!exports/assessment_reports/.gitkeep
+exports/certificates/*
+!exports/certificates/.gitkeep
+
+# Testing & IDE
+.pytest_cache/
+.coverage
+htmlcov/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

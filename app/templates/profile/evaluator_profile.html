@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ user.full_name }} · Evaluator Profile{% endblock %}
+{% block page_heading %}Evaluator Profile{% endblock %}
+
+{% block app_content %}
+<div class="sp-profile-banner mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div class="d-flex align-items-center gap-3">
+      <div class="sp-avatar-lg">{{ user.initials }}</div>
+      <div>
+        <h2 class="h3 text-white mb-1">{{ user.full_name }}</h2>
+        <div class="small" style="color: #E7E5E4;">{{ profile.title }} · {{ profile.specialty }}</div>
+        {% if profile.organization %}
+          <div class="small mt-1" style="color: #FDBA74;">{{ profile.organization.name }}</div>
+        {% endif %}
+      </div>
+    </div>
+    {% if current_user.id == user.id %}
+      <a href="{{ url_for('profile.edit_profile') }}" class="btn btn-sm btn-terracotta">Edit Profile</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="sp-card p-4">
+      <h3 class="h5 mb-2">Evaluation Focus & Credentials</h3>
+      <p class="small text-muted">{{ profile.bio or 'No evaluator bio provided yet.' }}</p>
+      <hr>
+      <div class="small mb-2"><strong>Experience:</strong> {{ profile.years_experience }} years</div>
+      <div class="small"><strong>Credentials Summary:</strong> {{ profile.credentials_summary or '—' }}</div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="sp-card p-4">
+      <h3 class="h5 mb-3">Quick Evaluator Actions</h3>
+      <div class="d-grid gap-2">
+        <a href="{{ url_for('evaluations.evaluation_queue') }}" class="btn btn-terracotta">Open Evaluation Queue</a>
+        <a href="{{ url_for('assessments.create') }}" class="btn btn-primary">Create New Assessment</a>
+        <a href="{{ url_for('tasks.create_task') }}" class="btn btn-warm">Publish Practical Task</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Submit Practical Project · SkillProof{% endblock %}
+{% block page_heading %}Submit Practical Project Evidence{% endblock %}
+
+{% block app_content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="sp-card p-4 p-md-5">
+      <form method="POST" enctype="multipart/form-data">
+        {{ form.hidden_tag() }}
+        <div class="row g-3">
+          <div class="col-12">{{ form.task_id.label(class="form-label") }}{{ form.task_id(class="form-select") }}</div>
+          <div class="col-md-7">{{ form.title.label(class="form-label") }}{{ form.title(class="form-control", placeholder="e.g. Idempotent Python Webhook Worker") }}</div>
+          <div class="col-md-5">{{ form.tech_stack.label(class="form-label") }}{{ form.tech_stack(class="form-control", placeholder="Python, SQLite, pytest") }}</div>
+          <div class="col-md-6">{{ form.github_url.label(class="form-label") }}{{ form.github_url(class="form-control", placeholder="https://github.com/user/repo") }}</div>
+          <div class="col-md-6">{{ form.live_demo_url.label(class="form-label") }}{{ form.live_demo_url(class="form-control", placeholder="https://demo.example.com") }}</div>
+          <div class="col-12">{{ form.summary.label(class="form-label") }}{{ form.summary(class="form-control", rows="4", placeholder="Explain your design choices, edge cases handled, and how to run tests...") }}</div>
+          <div class="col-12">
+            <div class="sp-dropzone" id="submissionDropzone">
+              <i class="bi bi-cloud-arrow-up fs-2" style="color: var(--sp-pine);"></i>
+              <div class="fw-semibold mt-1">Attach source files or archive</div>
+              <div class="small text-muted mb-2">Supports .py, .js, .sql, .zip, .md, .pdf (max 16 MB)</div>
+              {{ form.project_file(class="form-control", multiple=true) }}
+              <div id="selectedFilePreview" class="mt-2"></div>
+            </div>
+          </div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+          <button type="submit" class="btn btn-terracotta">Submit Practical Work</button>
+          <a href="{{ url_for('submissions.submission_list') }}" class="btn btn-warm">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/submission.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,26 @@
+/* Practical Project Submissions & Evidence Files */
+
+.sp-dropzone {
+  border: 2px dashed #D2C8B8;
+  background: var(--sp-sand);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+  text-align: center;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.sp-dropzone.dragover {
+  border-color: var(--sp-pine);
+  background: var(--sp-pine-soft);
+}
+
+.sp-file-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: 8px;
+  background: var(--sp-sand);
+  border: 1px solid var(--sp-border);
+  font-size: 0.85rem;
+}

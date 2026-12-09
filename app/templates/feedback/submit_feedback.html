@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Send Feedback · SkillProof{% endblock %}
+{% block page_heading %}Share Constructive Feedback{% endblock %}
+
+{% block app_content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="sp-card p-4">
+      <form method="POST">
+        {{ form.hidden_tag() }}
+        <div class="mb-3">{{ form.recipient_id.label(class="form-label") }}{{ form.recipient_id(class="form-select") }}</div>
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">{{ form.category.label(class="form-label") }}{{ form.category(class="form-select") }}</div>
+          <div class="col-md-6">{{ form.rating.label(class="form-label") }}{{ form.rating(class="form-select") }}</div>
+        </div>
+        <div class="mb-3">{{ form.subject.label(class="form-label") }}{{ form.subject(class="form-control") }}</div>
+        <div class="mb-3">{{ form.message.label(class="form-label") }}{{ form.message(class="form-control", rows="4") }}</div>
+        <button type="submit" class="btn btn-primary">Send Feedback</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

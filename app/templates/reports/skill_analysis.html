@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Skill Analysis · SkillProof{% endblock %}
+{% block page_heading %}Skill Demand & Verification Analysis{% endblock %}
+
+{% block app_content %}
+<div class="sp-card p-4">
+  <table class="table table-sp">
+    <thead><tr><th>Skill</th><th>Category</th><th>Verified Practitioners</th><th>Test Attempts</th><th>Avg Score</th></tr></thead>
+    <tbody>
+      {% for row in skill_rows %}
+      <tr>
+        <td class="fw-bold"><a href="{{ url_for('skills.skill_details', skill_id=row.skill.id) }}">{{ row.skill.name }}</a></td>
+        <td class="small text-muted">{{ row.skill.category.name }}</td>
+        <td><span class="sp-badge sp-badge-pine">{{ row.verified_count }}</span></td>
+        <td>{{ row.attempt_count }}</td>
+        <td>{{ row.avg_score }}%</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

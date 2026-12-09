@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Notifications · SkillProof{% endblock %}
+{% block page_heading %}Notifications{% endblock %}
+
+{% block app_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <p class="small text-muted mb-0">Platform updates, assignments, and verification alerts.</p>
+  <form method="POST" action="{{ url_for('notifications.mark_all') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn btn-sm btn-warm">Mark All Read</button>
+  </form>
+</div>
+
+<div class="sp-card p-3">
+  {% for n in notifications %}
+  <div class="p-3 border-bottom d-flex justify-content-between align-items-start gap-3 {{ 'sp-sand-panel mb-1' if not n.is_read else '' }}">
+    <div>
+      <div class="d-flex align-items-center gap-2">
+        <span class="sp-badge sp-badge-{{ 'terracotta' if not n.is_read else 'stone' }}">{{ n.category|title }}</span>
+        <span class="fw-bold">{{ n.title }}</span>
+      </div>
+      <div class="small text-muted mt-1">{{ n.message }}</div>
+      <div class="small text-muted mt-1">{{ n.created_at|time_ago }}</div>
+    </div>
+    <div class="d-flex gap-2">
+      {% if n.link_url %}<a href="{{ n.link_url }}" class="btn btn-sm btn-warm">Open</a>{% endif %}
+      {% if not n.is_read %}
+      <form method="POST" action="{{ url_for('notifications.mark_read', notif_id=n.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-sm btn-primary">Read</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+  {% else %}
+  <p class="text-center text-muted py-4 mb-0">You're all caught up.</p>
+  {% endfor %}
+</div>
+{% endblock %}

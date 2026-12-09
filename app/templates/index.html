@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}SkillProof · Practical Skill Verification Platform{% endblock %}
+
+{% block content %}
+<section class="sp-hero py-5">
+  <div class="container py-lg-4">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="sp-kicker mb-3">Proof Over Paperwork</span>
+        <h1 class="display-5 fw-bold mb-3">Verify real engineering craft — not just resume keywords.</h1>
+        <p class="lead mb-4" style="color: var(--sp-ink-2);">
+          SkillProof pairs timed technical assessments with real-world code submissions and human rubric evaluations so organizations hire with evidence and candidates earn trusted, verifiable skill credentials.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mb-4">
+          <a href="{{ url_for('auth.candidate_register') }}" class="btn btn-primary btn-lg">
+            <i class="bi bi-patch-check me-2"></i>Verify Your Skills
+          </a>
+          <a href="{{ url_for('auth.login') }}" class="btn btn-terracotta btn-lg">
+            Explore Demo Workspace
+          </a>
+          <a href="{{ url_for('certificates.verify_certificate') }}" class="btn btn-warm btn-lg">
+            Check Certificate ID
+          </a>
+        </div>
+        <div class="row g-3 pt-2">
+          <div class="col-4">
+            <div class="h4 font-serif mb-0">{{ stats.verifications }}</div>
+            <div class="small text-muted">Skills Verified</div>
+          </div>
+          <div class="col-4">
+            <div class="h4 font-serif mb-0">{{ stats.assessments }}</div>
+            <div class="small text-muted">Live Assessments</div>
+          </div>
+          <div class="col-4">
+            <div class="h4 font-serif mb-0">{{ stats.organizations }}</div>
+            <div class="small text-muted">Partner Studios</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="sp-card p-2">
+          <img src="{{ url_for('static', filename='images/hero-image.png') }}" alt="SkillProof Evaluation Workbench" class="img-fluid rounded">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row mb-4 align-items-end">
+      <div class="col-lg-8">
+        <span class="sp-badge sp-badge-pine mb-2">End-to-End Verification Loop</span>
+        <h2 class="h2 mb-1">Built around how teams actually evaluate talent</h2>
+        <p class="text-muted mb-0">From candidate skill declarations to rubric-graded repository reviews and downloadable PDF certificates.</p>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3">
+        <div class="sp-card sp-card-hover p-4 h-100">
+          <div class="sp-badge sp-badge-pine mb-3"><i class="bi bi-person-lines-fill"></i> Step 01</div>
+          <h3 class="h5">Candidate Dossier</h3>
+          <p class="small text-muted mb-0">Candidates build structured skill profiles, link GitHub portfolios, upload resumes, and see verified vs unverified skills clearly.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="sp-card sp-card-hover p-4 h-100">
+          <div class="sp-badge sp-badge-ochre mb-3"><i class="bi bi-stopwatch"></i> Step 02</div>
+          <h3 class="h5">Timed Assessment</h3>
+          <p class="small text-muted mb-0">Question-by-question test engine with live countdown, auto-save answers, instant MCQ grading, and descriptive prompts.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="sp-card sp-card-hover p-4 h-100">
+          <div class="sp-badge sp-badge-terracotta mb-3"><i class="bi bi-code-slash"></i> Step 03</div>
+          <h3 class="h5">Practical Submission</h3>
+          <p class="small text-muted mb-0">Submit source archives, GitHub links, and architecture notes with full version history and deadline tracking.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="sp-card sp-card-hover p-4 h-100">
+          <div class="sp-badge sp-badge-plum mb-3"><i class="bi bi-award"></i> Step 04</div>
+          <h3 class="h5">Rubric Verification</h3>
+          <p class="small text-muted mb-0">Evaluators grade on 100-point transparent criteria, give detailed feedback, and issue verifiable PDF certificates.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-5" style="background: var(--sp-sand); border-top: 1px solid var(--sp-border); border-bottom: 1px solid var(--sp-border);">
+  <div class="container">
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <span class="sp-badge sp-badge-terracotta mb-2">Transparent Evaluation</span>
+        <h2 class="h2 mb-3">Sample Python Practical Rubric</h2>
+        <p class="text-muted">Every practical task uses a clear, weighted scoring rubric so candidates know exactly how quality, error handling, and clarity are measured.</p>
+        <a href="{{ url_for('skills.skill_list') }}" class="btn btn-primary mt-2">Browse All Skills</a>
+      </div>
+      <div class="col-lg-7">
+        <div class="sp-card p-4">
+          <table class="table table-sp">
+            <thead>
+              <tr><th>Evaluation Criterion</th><th>Weight</th><th>What Evaluators Inspect</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="fw-semibold">Code Correctness</td><td><span class="sp-badge sp-badge-pine">30 marks</span></td><td class="small text-muted">Functional accuracy, edge cases, deterministic behavior</td></tr>
+              <tr><td class="fw-semibold">Problem Solving</td><td><span class="sp-badge sp-badge-terracotta">25 marks</span></td><td class="small text-muted">Algorithmic clarity, sensible data modeling</td></tr>
+              <tr><td class="fw-semibold">Code Quality</td><td><span class="sp-badge sp-badge-pine">20 marks</span></td><td class="small text-muted">Modularity, naming, zero duplicated logic</td></tr>
+              <tr><td class="fw-semibold">Error Handling</td><td><span class="sp-badge sp-badge-ochre">15 marks</span></td><td class="small text-muted">Graceful failure paths and input guards</td></tr>
+              <tr><td class="fw-semibold">Documentation</td><td><span class="sp-badge sp-badge-stone">10 marks</span></td><td class="small text-muted">Clear README, setup notes, docstrings</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if recent_verifications %}
+<section class="py-5">
+  <div class="container">
+    <h2 class="h3 mb-4">Recently Verified Practitioners</h2>
+    <div class="row g-3">
+      {% for verif in recent_verifications %}
+      <div class="col-md-6 col-lg-3">
+        <div class="sp-card p-3 h-100">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <span class="sp-badge sp-badge-pine">{{ verif.verification_level }}</span>
+            <span class="font-mono small text-muted">{{ verif.score_achieved|round(0)|int }}%</span>
+          </div>
+          <div class="fw-bold">{{ verif.candidate.full_name }}</div>
+          <div class="small text-muted mb-2">{{ verif.skill.name }}</div>
+          <div class="font-mono small" style="color: var(--sp-terracotta);">{{ verif.verification_code }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

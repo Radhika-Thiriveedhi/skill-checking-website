@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ assessment.title }} · SkillProof{% endblock %}
+{% block page_heading %}{{ assessment.title }}{% endblock %}
+
+{% block app_content %}
+<div class="sp-card p-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+    <div>
+      <span class="sp-badge sp-badge-pine mb-2">{{ assessment.skill.name }} · {{ assessment.difficulty }}</span>
+      <h2 class="h3 mb-2">{{ assessment.title }}</h2>
+      <p class="text-muted">{{ assessment.description }}</p>
+      <div class="small">
+        Time Limit: <strong>{{ assessment.duration_minutes }} mins</strong> ·
+        Questions: <strong>{{ assessment.question_count }}</strong> ·
+        Total Marks: <strong>{{ assessment.computed_total_marks }}</strong> ·
+        Passing: <strong>{{ assessment.passing_marks }}</strong>
+      </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      {% if current_user.is_candidate %}
+        <a href="{{ url_for('attempts.start_assessment', assessment_id=assessment.id) }}" class="btn btn-terracotta">Start Assessment</a>
+      {% else %}
+        <a href="{{ url_for('questions.question_list', assessment_id=assessment.id) }}" class="btn btn-primary">Manage Questions</a>
+        <a href="{{ url_for('assessments.preview', assessment_id=assessment.id) }}" class="btn btn-warm">Preview</a>
+        <a href="{{ url_for('assignments.assign_assessment', assessment_id=assessment.id) }}" class="btn btn-terracotta">Assign Candidate</a>
+        {% if can_edit %}
+          <a href="{{ url_for('assessments.edit', assessment_id=assessment.id) }}" class="btn btn-warm">Edit</a>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="sp-card p-4">
+  <h3 class="h5 mb-2">Candidate Instructions</h3>
+  <p class="small text-muted mb-0">{{ assessment.instructions }}</p>
+</div>
+{% endblock %}

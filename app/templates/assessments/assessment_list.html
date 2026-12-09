@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Assessments · SkillProof{% endblock %}
+{% block page_heading %}Skill Assessments{% endblock %}
+
+{% block app_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{{ url_for('assessments.assessment_list') }}" class="btn btn-sm {{ 'btn-primary' if not active_skill_id else 'btn-warm' }}">All Skills</a>
+    {% for s in skills %}
+      <a href="{{ url_for('assessments.assessment_list', skill_id=s.id) }}" class="btn btn-sm {{ 'btn-primary' if active_skill_id == s.id else 'btn-warm' }}">{{ s.name }}</a>
+    {% endfor %}
+  </div>
+  {% if not current_user.is_candidate %}
+    <a href="{{ url_for('assessments.create') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle me-1"></i> Create Assessment</a>
+  {% endif %}
+</div>
+
+<div class="row g-3">
+  {% for ass in assessments %}
+  <div class="col-md-6 col-lg-4">
+    <div class="sp-card sp-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+      <div>
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <span class="sp-badge sp-badge-pine">{{ ass.skill.name }}</span>
+          <span class="sp-badge sp-badge-{{ 'terracotta' if ass.is_published else 'stone' }}">{{ 'Live' if ass.is_published else 'Draft' }}</span>
+        </div>
+        <h2 class="h5 mb-2">{{ ass.title }}</h2>
+        <p class="small text-muted">{{ ass.description|truncate(120) }}</p>
+      </div>
+      <div>
+        <div class="small text-muted mb-3">
+          <i class="bi bi-clock me-1"></i>{{ ass.duration_minutes }} mins ·
+          <i class="bi bi-list-ol ms-2 me-1"></i>{{ ass.question_count }} Qs ·
+          <i class="bi bi-award ms-2 me-1"></i>{{ ass.computed_total_marks }} marks
+        </div>
+        <div class="d-flex gap-2">
+          <a href="{{ url_for('assessments.assessment_details', assessment_id=ass.id) }}" class="btn btn-sm btn-warm flex-grow-1">Details</a>
+          {% if current_user.is_candidate %}
+            <a href="{{ url_for('attempts.start_assessment', assessment_id=ass.id) }}" class="btn btn-sm btn-terracotta">Take Test</a>
+          {% else %}
+            <a href="{{ url_for('questions.question_list', assessment_id=ass.id) }}" class="btn btn-sm btn-primary">Questions</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="col-12"><div class="sp-card p-4 text-center text-muted">No assessments found.</div></div>
+  {% endfor %}
+</div>
+{% endblock %}

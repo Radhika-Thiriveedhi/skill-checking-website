@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Assign Assessment · SkillProof{% endblock %}
+{% block page_heading %}Assign Assessment to Candidate{% endblock %}
+
+{% block app_content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="sp-card p-4">
+      <form method="POST">
+        {{ form.hidden_tag() }}
+        <div class="row g-3">
+          <div class="col-12">{{ form.assessment_id.label(class="form-label") }}{{ form.assessment_id(class="form-select") }}</div>
+          <div class="col-12">{{ form.candidate_id.label(class="form-label") }}{{ form.candidate_id(class="form-select") }}</div>
+          <div class="col-md-6">{{ form.organization_id.label(class="form-label") }}{{ form.organization_id(class="form-select") }}</div>
+          <div class="col-md-3">{{ form.due_date.label(class="form-label") }}{{ form.due_date(class="form-control", type="date") }}</div>
+          <div class="col-md-3">{{ form.max_attempts.label(class="form-label") }}{{ form.max_attempts(class="form-control") }}</div>
+          <div class="col-12">{{ form.notes.label(class="form-label") }}{{ form.notes(class="form-control", rows="3") }}</div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+          <button type="submit" class="btn btn-primary">Send Assignment</button>
+          <a href="{{ url_for('assignments.assignment_list') }}" class="btn btn-warm">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

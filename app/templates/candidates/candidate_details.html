@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ summary.candidate.full_name }} · Candidate Dossier{% endblock %}
+{% block page_heading %}Candidate Dossier · {{ summary.candidate.full_name }}{% endblock %}
+
+{% block app_content %}
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="sp-stat-tile"><div class="small text-muted">Verified Skills</div><div class="sp-stat-value">{{ summary.verified_count }}</div></div></div>
+  <div class="col-md-4"><div class="sp-stat-tile terracotta"><div class="small text-muted">Avg Assessment</div><div class="sp-stat-value">{{ summary.avg_assessment_score }}%</div></div></div>
+  <div class="col-md-4"><div class="sp-stat-tile plum"><div class="small text-muted">Submissions</div><div class="sp-stat-value">{{ summary.submissions|length }}</div></div></div>
+</div>
+
+<div class="sp-card p-4 mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h5 mb-0">Verified Skills & Certificates</h2>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('candidates.candidate_assessments', candidate_id=summary.candidate.id) }}" class="btn btn-sm btn-warm">Attempts</a>
+      <a href="{{ url_for('reports.candidate_performance', candidate_id=summary.candidate.id) }}" class="btn btn-sm btn-primary">Full Report</a>
+    </div>
+  </div>
+  <div class="row g-2">
+    {% for v in summary.verifications %}
+    <div class="col-md-6">
+      <div class="sp-verified-seal d-flex justify-content-between align-items-center">
+        <div>
+          <div class="fw-bold">{{ v.badge_title }}</div>
+          <div class="small font-mono text-muted">{{ v.verification_code }}</div>
+        </div>
+        <span class="sp-badge sp-badge-pine">{{ v.score_achieved|round(1) }}%</span>
+      </div>
+    </div>
+    {% else %}
+    <p class="small text-muted mb-0">No verified skills yet.</p>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="sp-card p-4">
+  <h2 class="h5 mb-3">Practical Project Submissions</h2>
+  {% for sub in summary.submissions %}
+  <div class="border rounded p-3 mb-2 d-flex justify-content-between align-items-center">
+    <div>
+      <div class="fw-bold">{{ sub.title }}</div>
+      <div class="small text-muted">{{ sub.task.title }} · {{ sub.status|replace('_',' ')|title }}</div>
+    </div>
+    <a href="{{ url_for('submissions.submission_details', submission_id=sub.id) }}" class="btn btn-sm btn-warm">Open</a>
+  </div>
+  {% else %}
+  <p class="small text-muted mb-0">No submissions recorded.</p>
+  {% endfor %}
+</div>
+{% endblock %}

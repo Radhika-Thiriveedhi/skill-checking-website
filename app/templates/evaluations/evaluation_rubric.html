@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Evaluation Rubrics · SkillProof{% endblock %}
+{% block page_heading %}Standardized Skill Evaluation Rubrics{% endblock %}
+
+{% block app_content %}
+<div class="row g-4">
+  {% for key, items in presets.items() %}
+  <div class="col-md-6">
+    <div class="sp-card p-4 h-100">
+      <span class="sp-badge sp-badge-terracotta mb-2">{{ key|title }} Track</span>
+      <table class="table table-sp mt-2">
+        <thead><tr><th>Criterion</th><th class="text-end">Weight</th></tr></thead>
+        <tbody>
+          {% for row in items %}
+          <tr><td>{{ row.name }}</td><td class="text-end fw-bold">{{ row.max_marks }} marks</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

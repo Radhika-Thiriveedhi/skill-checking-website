@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Candidates · SkillProof{% endblock %}
+{% block page_heading %}Candidate Directory{% endblock %}
+
+{% block app_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <input type="search" class="form-control" style="max-width:320px;" placeholder="Filter table..." data-table-filter="#candidatesTable">
+  <a href="{{ url_for('candidates.candidate_search') }}" class="btn btn-primary btn-sm"><i class="bi bi-search me-1"></i> Advanced Skill Search</a>
+</div>
+
+<div class="sp-card p-3">
+  <div class="table-responsive">
+    <table class="table table-sp" id="candidatesTable">
+      <thead><tr><th>Candidate</th><th>Headline</th><th>Verified Skills</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for cand in candidates %}
+        <tr>
+          <td>
+            <div class="fw-bold">{{ cand.full_name }}</div>
+            <div class="small text-muted">{{ cand.email }}</div>
+          </td>
+          <td class="small">{{ cand.candidate_profile.headline if cand.candidate_profile else 'Candidate' }}</td>
+          <td><span class="sp-badge sp-badge-pine">{{ cand.candidate_skills|selectattr('is_verified')|list|length }} verified</span></td>
+          <td class="d-flex gap-1">
+            <a href="{{ url_for('candidates.candidate_details', candidate_id=cand.id) }}" class="btn btn-sm btn-warm">Profile</a>
+            <a href="{{ url_for('assignments.assign_assessment', candidate_id=cand.id) }}" class="btn btn-sm btn-primary">Assign Test</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

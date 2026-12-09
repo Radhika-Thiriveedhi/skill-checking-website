@@ -1,0 +1,31 @@
+/* Candidate & Evaluator Profile Styling */
+
+.sp-profile-banner {
+  background: linear-gradient(120deg, #1B4D3E 0%, #2C5E4D 60%, #8E4A36 100%);
+  color: #FAF8F5;
+  border-radius: var(--radius-md);
+  padding: 1.8rem;
+}
+
+.sp-avatar-lg {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #FAF8F5;
+  background: var(--sp-sand);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-serif);
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: var(--sp-pine);
+}
+
+.sp-verified-seal {
+  border: 1.5px dashed var(--sp-pine);
+  background: var(--sp-pine-soft);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+}

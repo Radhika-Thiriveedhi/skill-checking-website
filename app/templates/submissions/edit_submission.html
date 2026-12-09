@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Edit Submission · SkillProof{% endblock %}
+{% block page_heading %}Update Project Submission{% endblock %}
+
+{% block app_content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="sp-card p-4">
+      <form method="POST" enctype="multipart/form-data">
+        {{ form.hidden_tag() }}
+        <div class="row g-3">
+          <div class="col-12">{{ form.task_id.label(class="form-label") }}{{ form.task_id(class="form-select", disabled=true) }}</div>
+          <div class="col-md-7">{{ form.title.label(class="form-label") }}{{ form.title(class="form-control") }}</div>
+          <div class="col-md-5">{{ form.tech_stack.label(class="form-label") }}{{ form.tech_stack(class="form-control") }}</div>
+          <div class="col-md-6">{{ form.github_url.label(class="form-label") }}{{ form.github_url(class="form-control") }}</div>
+          <div class="col-md-6">{{ form.live_demo_url.label(class="form-label") }}{{ form.live_demo_url(class="form-control") }}</div>
+          <div class="col-12">{{ form.summary.label(class="form-label") }}{{ form.summary(class="form-control", rows="4") }}</div>
+          <div class="col-12">{{ form.project_file.label(class="form-label") }}{{ form.project_file(class="form-control", multiple=true) }}</div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+          <button type="submit" class="btn btn-primary">Save Update</button>
+          <a href="{{ url_for('submissions.submission_details', submission_id=submission.id) }}" class="btn btn-warm">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

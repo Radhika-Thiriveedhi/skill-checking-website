@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Project Submissions · SkillProof{% endblock %}
+{% block page_heading %}Practical Project Submissions{% endblock %}
+
+{% block app_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <a href="{{ url_for('submissions.submission_history') }}" class="btn btn-sm btn-warm">Version History</a>
+  <a href="{{ url_for('submissions.submit_project') }}" class="btn btn-sm btn-terracotta"><i class="bi bi-upload me-1"></i> New Submission</a>
+</div>
+
+<div class="sp-card p-3">
+  <div class="table-responsive">
+    <table class="table table-sp">
+      <thead><tr><th>Project Title</th><th>Task / Skill</th><th>Candidate</th><th>Version</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for sub in submissions %}
+        <tr>
+          <td class="fw-bold">{{ sub.title }}</td>
+          <td class="small">{{ sub.task.title }}<br><span class="text-muted">{{ sub.task.skill.name }}</span></td>
+          <td class="small">{{ sub.candidate.full_name }}</td>
+          <td><span class="sp-badge sp-badge-stone">v{{ sub.version_number }}</span></td>
+          <td><span class="sp-badge sp-badge-{{ 'pine' if sub.status == 'approved' else ('ochre' if sub.status in ['submitted','under_review'] else 'terracotta') }}">{{ sub.status|replace('_',' ')|title }}</span></td>
+          <td class="d-flex gap-1">
+            <a href="{{ url_for('submissions.submission_details', submission_id=sub.id) }}" class="btn btn-sm btn-warm">Inspect</a>
+            {% if not current_user.is_candidate and sub.status != 'approved' %}
+              <a href="{{ url_for('evaluations.review_submission', submission_id=sub.id) }}" class="btn btn-sm btn-primary">Evaluate</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-muted">No project submissions yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}{{ submission.title }} · Submission Details{% endblock %}
+{% block page_heading %}Submission · {{ submission.title }}{% endblock %}
+
+{% block app_content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="sp-card p-4 mb-4">
+      <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+        <div>
+          <span class="sp-badge sp-badge-pine">Version {{ submission.version_number }}</span>
+          <span class="sp-badge sp-badge-{{ 'pine' if submission.status == 'approved' else 'ochre' }} ms-1">{{ submission.status|replace('_',' ')|title }}</span>
+        </div>
+        <div class="d-flex gap-2">
+          {% if current_user.id == submission.candidate_id %}
+            <a href="{{ url_for('submissions.edit_submission', submission_id=submission.id) }}" class="btn btn-sm btn-warm">Update Submission</a>
+          {% endif %}
+          {% if not current_user.is_candidate %}
+            <a href="{{ url_for('evaluations.review_submission', submission_id=submission.id) }}" class="btn btn-sm btn-terracotta">Evaluate Rubric</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <h2 class="h3 mb-1">{{ submission.title }}</h2>
+      <div class="small text-muted mb-3">
+        Submitted by <strong>{{ submission.candidate.full_name }}</strong> · Task: <strong>{{ submission.task.title }}</strong> · {{ submission.submitted_at|format_datetime }}
+      </div>
+      <p>{{ submission.summary }}</p>
+
+      <div class="d-flex flex-wrap gap-2 mt-3">
+        {% if submission.github_url %}
+          <a href="{{ submission.github_url }}" target="_blank" class="btn btn-sm btn-primary"><i class="bi bi-github me-1"></i> Open Repository</a>
+        {% endif %}
+        {% if submission.live_demo_url %}
+          <a href="{{ submission.live_demo_url }}" target="_blank" class="btn btn-sm btn-warm"><i class="bi bi-box-arrow-up-right me-1"></i> Live Demo</a>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if submission.files %}
+    <div class="sp-card p-4">
+      <h3 class="h5 mb-3">Uploaded Evidence Files</h3>
+      <div class="d-flex flex-wrap gap-2">
+        {% for f in submission.files %}
+          <a href="{{ url_for('submissions.download_file', file_id=f.id) }}" class="sp-file-chip text-decoration-none text-dark">
+            <i class="bi bi-download"></i> {{ f.original_filename }} ({{ f.formatted_size }})
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-4">
+    <div class="sp-card p-4">
+      <h3 class="h5 mb-3">Evaluation History</h3>
+      {% for ev in submission.evaluations %}
+      <div class="border rounded p-3 mb-2">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <span class="fw-bold">{{ ev.percentage|round(1) }}%</span>
+          <span class="sp-badge sp-badge-{{ 'pine' if ev.decision == 'approved' else 'ochre' }}">{{ ev.decision|replace('_',' ')|title }}</span>
+        </div>
+        <div class="small text-muted mb-2">Reviewed by {{ ev.evaluator.full_name }}</div>
+        <a href="{{ url_for('evaluations.evaluation_details', evaluation_id=ev.id) }}" class="btn btn-sm btn-warm w-100">View Rubric Report</a>
+      </div>
+      {% else %}
+      <p class="small text-muted mb-0">Awaiting evaluator review.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

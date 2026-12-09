@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Create Assessment · SkillProof{% endblock %}
+{% block page_heading %}Author New Skill Assessment{% endblock %}
+
+{% block app_content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="sp-card p-4 p-md-5">
+      <form method="POST">
+        {{ form.hidden_tag() }}
+        <div class="row g-3">
+          <div class="col-12">{{ form.title.label(class="form-label") }}{{ form.title(class="form-control", placeholder="e.g. Practical Python & Defensive Engineering") }}</div>
+          <div class="col-md-6">{{ form.skill_id.label(class="form-label") }}{{ form.skill_id(class="form-select") }}</div>
+          <div class="col-md-6">{{ form.organization_id.label(class="form-label") }}{{ form.organization_id(class="form-select") }}</div>
+          <div class="col-md-3">{{ form.difficulty.label(class="form-label") }}{{ form.difficulty(class="form-select") }}</div>
+          <div class="col-md-3">{{ form.duration_minutes.label(class="form-label") }}{{ form.duration_minutes(class="form-control") }}</div>
+          <div class="col-md-3">{{ form.total_marks.label(class="form-label") }}{{ form.total_marks(class="form-control") }}</div>
+          <div class="col-md-3">{{ form.passing_marks.label(class="form-label") }}{{ form.passing_marks(class="form-control") }}</div>
+          <div class="col-12">{{ form.description.label(class="form-label") }}{{ form.description(class="form-control", rows="2") }}</div>
+          <div class="col-12">{{ form.instructions.label(class="form-label") }}{{ form.instructions(class="form-control", rows="2") }}</div>
+          <div class="col-md-6"><div class="form-check">{{ form.is_published(class="form-check-input") }} {{ form.is_published.label(class="form-check-label") }}</div></div>
+          <div class="col-md-6"><div class="form-check">{{ form.allow_retake(class="form-check-input") }} {{ form.allow_retake.label(class="form-check-label") }}</div></div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+          <button type="submit" class="btn btn-primary">Create & Add Questions</button>
+          <a href="{{ url_for('assessments.assessment_list') }}" class="btn btn-warm">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

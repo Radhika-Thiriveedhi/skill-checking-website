@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Organization Dashboard · SkillProof{% endblock %}
+{% block page_heading %}Organization Console{% if organization %} · {{ organization.name }}{% endif %}{% endblock %}
+
+{% block app_content %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="sp-stat-tile">
+      <div class="small text-muted">Candidates</div>
+      <div class="sp-stat-value">{{ stats.candidates }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="sp-stat-tile terracotta">
+      <div class="small text-muted">Evaluators</div>
+      <div class="sp-stat-value">{{ stats.evaluators }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="sp-stat-tile ochre">
+      <div class="small text-muted">Assessments</div>
+      <div class="sp-stat-value">{{ stats.assessments }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="sp-stat-tile plum">
+      <div class="small text-muted">Verified Skills</div>
+      <div class="sp-stat-value">{{ stats.verifications }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="sp-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 mb-0">Candidate Roster</h2>
+        <a href="{{ url_for('candidates.candidate_search') }}" class="btn btn-sm btn-warm">Search Talent</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sp">
+          <thead><tr><th>Candidate</th><th>Verified</th><th>Action</th></tr></thead>
+          <tbody>
+            {% for cand in candidates %}
+            <tr>
+              <td>
+                <div class="fw-semibold">{{ cand.full_name }}</div>
+                <div class="small text-muted">{{ cand.email }}</div>
+              </td>
+              <td><span class="sp-badge sp-badge-pine">{{ cand.candidate_skills|selectattr('is_verified')|list|length }} skills</span></td>
+              <td><a href="{{ url_for('candidates.candidate_details', candidate_id=cand.id) }}" class="btn btn-sm btn-warm">Dossier</a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="sp-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 mb-0">Latest Skill Verifications</h2>
+        <a href="{{ url_for('reports.organization_report') }}" class="btn btn-sm btn-primary">Org Report</a>
+      </div>
+      <div class="d-grid gap-2">
+        {% for v in recent_verifications %}
+        <div class="border rounded p-3 d-flex justify-content-between align-items-center">
+          <div>
+            <div class="fw-bold">{{ v.candidate.full_name }} · {{ v.skill.name }}</div>
+            <div class="small text-muted">Verified by {{ v.evaluator.full_name }} · {{ v.verification_level }}</div>
+          </div>
+          <span class="font-mono small sp-badge sp-badge-pine">{{ v.score_achieved|round(1) }}%</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

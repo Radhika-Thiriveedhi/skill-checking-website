@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Result · {{ attempt.assessment.title }}{% endblock %}
+{% block page_heading %}Assessment Result · {{ attempt.assessment.title }}{% endblock %}
+
+{% block app_content %}
+<div class="sp-card p-4 mb-4">
+  <div class="row align-items-center g-3">
+    <div class="col-md-8">
+      <span class="sp-badge sp-badge-{{ 'pine' if attempt.passed else 'ochre' }} mb-2">
+        {{ 'Passed Threshold' if attempt.passed else 'Below Passing Threshold' }} · {{ attempt.status|title }}
+      </span>
+      <h2 class="h3 mb-1">{{ attempt.assessment.title }}</h2>
+      <div class="small text-muted">Candidate: {{ attempt.candidate.full_name }} · Attempt #{{ attempt.attempt_number }} · Submitted {{ attempt.submitted_at|format_datetime }}</div>
+    </div>
+    <div class="col-md-4 text-md-end">
+      <div class="sp-stat-value">{{ attempt.percentage }}%</div>
+      <div class="small text-muted">{{ attempt.total_score }} / {{ attempt.max_score }} marks</div>
+    </div>
+  </div>
+</div>
+
+<div class="sp-card p-4">
+  <h3 class="h5 mb-3">Question Breakdown</h3>
+  {% for q in attempt.assessment.questions %}
+    {% set ans = answers_map.get(q.id) %}
+    <div class="border rounded p-3 mb-3">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <span class="fw-bold">Q{{ loop.index }}. {{ q.prompt }}</span>
+        <span class="sp-badge sp-badge-{{ 'pine' if ans and ans.marks_awarded > 0 else 'stone' }}">
+          {{ ans.marks_awarded if ans else 0 }} / {{ q.marks }} marks
+        </span>
+      </div>
+      {% if q.question_type == 'mcq' %}
+        <div class="small text-muted">
+          Your Choice: <strong>{{ ans.selected_option.option_label ~ '. ' ~ ans.selected_option.option_text if ans and ans.selected_option else 'Not answered' }}</strong>
+          {% if q.correct_option %}
+            <br>Correct Answer: <span class="text-success fw-semibold">{{ q.correct_option.option_label }}. {{ q.correct_option.option_text }}</span>
+          {% endif %}
+        </div>
+      {% else %}
+        <div class="small sp-sand-panel p-2 mt-2">{{ ans.answer_text if ans and ans.answer_text else 'No response submitted.' }}</div>
+        {% if ans and ans.evaluator_note %}<div class="small text-muted mt-1">Evaluator Note: {{ ans.evaluator_note }}</div>{% endif %}
+      {% endif %}
+      {% if q.explanation %}
+        <div class="small text-muted mt-2"><i class="bi bi-info-circle me-1"></i>{{ q.explanation }}</div>
+      {% endif %}
+    </div>
+  {% endfor %}
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('attempts.attempt_history') }}" class="btn btn-warm">All Attempts</a>
+    {% if not current_user.is_candidate %}
+      <a href="{{ url_for('evaluations.review_attempt', attempt_id=attempt.id) }}" class="btn btn-terracotta">Grade Descriptive Answers</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Questions · {{ assessment.title }}{% endblock %}
+{% block page_heading %}Questions · {{ assessment.title }}{% endblock %}
+
+{% block app_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div class="small text-muted">{{ assessment.question_count }} questions · {{ assessment.computed_total_marks }} total marks</div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('assessments.preview', assessment_id=assessment.id) }}" class="btn btn-sm btn-warm">Preview Test</a>
+    <a href="{{ url_for('questions.add_question', assessment_id=assessment.id) }}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i> Add Question</a>
+  </div>
+</div>
+
+{% for q in assessment.questions %}
+<div class="sp-card p-4 mb-3">
+  <div class="d-flex justify-content-between align-items-start gap-3">
+    <div>
+      <span class="sp-badge sp-badge-pine mb-2">Q{{ loop.index }} · {{ q.question_type|upper }} · {{ q.marks }} marks</span>
+      {% if q.section %}<span class="sp-badge sp-badge-stone ms-1">{{ q.section.title }}</span>{% endif %}
+      <h3 class="h6 mt-2 mb-2">{{ q.prompt }}</h3>
+      {% if q.code_context %}
+        <pre class="sp-code-block mb-2">{{ q.code_context }}</pre>
+      {% endif %}
+      {% if q.options %}
+        <ul class="list-unstyled small mb-0">
+          {% for opt in q.options %}
+            <li class="{{ 'fw-bold text-success' if opt.is_correct else 'text-muted' }}">
+              {{ opt.option_label }}. {{ opt.option_text }} {% if opt.is_correct %}<i class="bi bi-check-circle-fill"></i>{% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+    <div class="d-flex gap-1">
+      <a href="{{ url_for('questions.edit_question', assessment_id=assessment.id, question_id=q.id) }}" class="btn btn-sm btn-warm">Edit</a>
+      <form method="POST" action="{{ url_for('questions.remove_question', assessment_id=assessment.id, question_id=q.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-sm btn-warm" data-confirm="Delete this question?"><i class="bi bi-trash"></i></button>
+      </form>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="sp-card p-4 text-center text-muted">No questions added yet. Click "Add Question" to build this assessment.</div>
+{% endfor %}
+{% endblock %}

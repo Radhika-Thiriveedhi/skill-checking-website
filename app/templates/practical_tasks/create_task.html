@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Create Practical Task · SkillProof{% endblock %}
+{% block page_heading %}Publish Practical Project Challenge{% endblock %}
+
+{% block app_content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="sp-card p-4 p-md-5">
+      <form method="POST">
+        {{ form.hidden_tag() }}
+        <div class="row g-3">
+          <div class="col-12">{{ form.title.label(class="form-label") }}{{ form.title(class="form-control") }}</div>
+          <div class="col-md-4">{{ form.skill_id.label(class="form-label") }}{{ form.skill_id(class="form-select") }}</div>
+          <div class="col-md-4">{{ form.assessment_id.label(class="form-label") }}{{ form.assessment_id(class="form-select") }}</div>
+          <div class="col-md-4">{{ form.organization_id.label(class="form-label") }}{{ form.organization_id(class="form-select") }}</div>
+          <div class="col-md-4">{{ form.difficulty.label(class="form-label") }}{{ form.difficulty(class="form-select") }}</div>
+          <div class="col-md-4">{{ form.max_score.label(class="form-label") }}{{ form.max_score(class="form-control") }}</div>
+          <div class="col-md-4">{{ form.deadline_days.label(class="form-label") }}{{ form.deadline_days(class="form-control") }}</div>
+          <div class="col-12">{{ form.rubric_preset.label(class="form-label") }}{{ form.rubric_preset(class="form-select") }}</div>
+          <div class="col-12">{{ form.description.label(class="form-label") }}{{ form.description(class="form-control", rows="2") }}</div>
+          <div class="col-12">{{ form.instructions.label(class="form-label") }}{{ form.instructions(class="form-control", rows="4") }}</div>
+          <div class="col-12">{{ form.deliverables.label(class="form-label") }}{{ form.deliverables(class="form-control", rows="2") }}</div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+          <button type="submit" class="btn btn-primary">Publish Task</button>
+          <a href="{{ url_for('tasks.task_list') }}" class="btn btn-warm">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

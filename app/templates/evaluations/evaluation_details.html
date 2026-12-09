@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Evaluation #{{ evaluation.id }} · SkillProof{% endblock %}
+{% block page_heading %}Evaluation Report{% endblock %}
+
+{% block app_content %}
+<div class="sp-card p-4 mb-4">
+  <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+    <div>
+      <span class="sp-badge sp-badge-{{ 'pine' if evaluation.decision == 'approved' else 'ochre' }} mb-2">{{ evaluation.decision|replace('_',' ')|title }}</span>
+      <h2 class="h3 mb-1">{{ evaluation.submission.title if evaluation.submission else 'Assessment Attempt Evaluation' }}</h2>
+      <div class="small text-muted">
+        Candidate: <strong>{{ evaluation.candidate.full_name }}</strong> ·
+        Evaluator: <strong>{{ evaluation.evaluator.full_name }}</strong> ·
+        {{ evaluation.evaluated_at|format_datetime }}
+      </div>
+    </div>
+    <div class="text-end">
+      <div class="sp-stat-value">{{ evaluation.percentage|round(1) }}%</div>
+      <div class="small text-muted">{{ evaluation.total_score }} / {{ evaluation.max_score }} marks</div>
+    </div>
+  </div>
+</div>
+
+{% if evaluation.criteria_scores %}
+<div class="sp-card p-4 mb-4">
+  <h3 class="h5 mb-3">Criterion-by-Criterion Rubric</h3>
+  <table class="table table-sp">
+    <thead><tr><th>Criterion</th><th>Score</th><th>Evaluator Remarks</th></tr></thead>
+    <tbody>
+      {% for c in evaluation.criteria_scores %}
+      <tr>
+        <td class="fw-semibold">{{ c.criterion_name }}</td>
+        <td><span class="sp-badge sp-badge-pine">{{ c.awarded_marks }} / {{ c.max_marks }}</span></td>
+        <td class="small text-muted">{{ c.remarks or '—' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<div class="sp-card p-4">
+  <h3 class="h5 mb-2">Evaluator Comments</h3>
+  <p>{{ evaluation.summary_comments }}</p>
+  {% if evaluation.strengths %}<p class="small mb-1"><strong>Strengths:</strong> {{ evaluation.strengths }}</p>{% endif %}
+  {% if evaluation.improvements %}<p class="small mb-0"><strong>Improvements:</strong> {{ evaluation.improvements }}</p>{% endif %}
+</div>
+{% endblock %}

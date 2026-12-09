@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Assignment #{{ assignment.id }} · SkillProof{% endblock %}
+{% block page_heading %}Assignment Details{% endblock %}
+
+{% block app_content %}
+<div class="sp-card p-4">
+  <span class="sp-badge sp-badge-{{ 'pine' if assignment.status == 'completed' else 'ochre' }} mb-2">{{ assignment.status|replace('_',' ')|title }}</span>
+  <h2 class="h4 mb-1">{{ assignment.assessment.title }}</h2>
+  <p class="small text-muted mb-3">
+    Candidate: <strong>{{ assignment.candidate.full_name }}</strong> ·
+    Assigned By: <strong>{{ assignment.assigner.full_name }}</strong> ·
+    Due: <strong>{{ assignment.due_date|format_date }}</strong>
+  </p>
+  {% if assignment.notes %}
+    <div class="sp-sand-panel p-3 mb-3 small">{{ assignment.notes }}</div>
+  {% endif %}
+  {% if current_user.is_candidate and assignment.status != 'completed' %}
+    <a href="{{ url_for('attempts.start_assessment', assessment_id=assignment.assessment_id) }}" class="btn btn-terracotta">Launch Assessment</a>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Skill Catalog · SkillProof{% endblock %}
+{% block page_heading %}Skill Catalog{% endblock %}
+
+{% block content %}
+<div class="{% if not current_user.is_authenticated %}container py-5{% endif %}">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <h2 class="h4 mb-1">Verifiable Skills & Competencies</h2>
+      <p class="small text-muted mb-0">Explore technical and practical disciplines backed by live assessments and project rubrics.</p>
+    </div>
+    {% if current_user.is_authenticated and not current_user.is_candidate %}
+      <a href="{{ url_for('skills.add_skill') }}" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i> Add Skill</a>
+    {% elif current_user.is_authenticated and current_user.is_candidate %}
+      <a href="{{ url_for('skills.candidate_skills') }}" class="btn btn-terracotta">Manage My Skills</a>
+    {% endif %}
+  </div>
+
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <a href="{{ url_for('skills.skill_list') }}" class="btn btn-sm {{ 'btn-primary' if not active_category else 'btn-warm' }}">All Categories</a>
+    {% for cat in categories %}
+      <a href="{{ url_for('skills.skill_list', category=cat.id) }}" class="btn btn-sm {{ 'btn-primary' if active_category == cat.id else 'btn-warm' }}">{{ cat.name }}</a>
+    {% endfor %}
+  </div>
+
+  <div class="row g-3">
+    {% for skill in skills %}
+    <div class="col-md-6 col-lg-4">
+      <div class="sp-card sp-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+        <div>
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <span class="sp-badge sp-badge-pine">{{ skill.category.name }}</span>
+            <span class="sp-badge sp-badge-stone">{{ skill.difficulty_level }}</span>
+          </div>
+          <h3 class="h5 mb-2">{{ skill.name }}</h3>
+          <p class="small text-muted">{{ skill.description }}</p>
+        </div>
+        <div class="d-flex justify-content-between align-items-center pt-2 border-top mt-2">
+          <span class="small text-muted">Pass Threshold: <strong>{{ skill.passing_score_threshold }}%</strong></span>
+          <a href="{{ url_for('skills.skill_details', skill_id=skill.id) }}" class="btn btn-sm btn-warm">Details</a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

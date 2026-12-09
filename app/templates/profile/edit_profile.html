@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Edit Profile · SkillProof{% endblock %}
+{% block page_heading %}Edit Your Profile{% endblock %}
+
+{% block app_content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="sp-card p-4 p-md-5">
+      <form method="POST" enctype="multipart/form-data">
+        {{ form.hidden_tag() }}
+        {% if mode == 'candidate' %}
+          <div class="row g-3">
+            <div class="col-md-6">{{ form.full_name.label(class="form-label") }}{{ form.full_name(class="form-control") }}</div>
+            <div class="col-md-6">{{ form.headline.label(class="form-label") }}{{ form.headline(class="form-control") }}</div>
+            <div class="col-md-4">{{ form.location.label(class="form-label") }}{{ form.location(class="form-control") }}</div>
+            <div class="col-md-4">{{ form.phone.label(class="form-label") }}{{ form.phone(class="form-control") }}</div>
+            <div class="col-md-4">{{ form.experience_years.label(class="form-label") }}{{ form.experience_years(class="form-control") }}</div>
+            <div class="col-12">{{ form.bio.label(class="form-label") }}{{ form.bio(class="form-control", rows="3") }}</div>
+            <div class="col-md-6">{{ form.education.label(class="form-label") }}{{ form.education(class="form-control", rows="2") }}</div>
+            <div class="col-md-6">{{ form.experience_summary.label(class="form-label") }}{{ form.experience_summary(class="form-control", rows="2") }}</div>
+            <div class="col-md-4">{{ form.github_url.label(class="form-label") }}{{ form.github_url(class="form-control") }}</div>
+            <div class="col-md-4">{{ form.linkedin_url.label(class="form-label") }}{{ form.linkedin_url(class="form-control") }}</div>
+            <div class="col-md-4">{{ form.portfolio_url.label(class="form-label") }}{{ form.portfolio_url(class="form-control") }}</div>
+            <div class="col-md-6">{{ form.availability_status.label(class="form-label") }}{{ form.availability_status(class="form-select") }}</div>
+            <div class="col-md-6 d-flex align-items-end pb-2">
+              <div class="form-check">{{ form.is_public(class="form-check-input") }} {{ form.is_public.label(class="form-check-label") }}</div>
+            </div>
+            <div class="col-md-6">{{ form.resume.label(class="form-label") }}{{ form.resume(class="form-control") }}</div>
+            <div class="col-md-6">{{ form.avatar.label(class="form-label") }}{{ form.avatar(class="form-control") }}</div>
+          </div>
+        {% else %}
+          <div class="row g-3">
+            <div class="col-md-6">{{ form.full_name.label(class="form-label") }}{{ form.full_name(class="form-control") }}</div>
+            <div class="col-md-6">{{ form.title.label(class="form-label") }}{{ form.title(class="form-control") }}</div>
+            <div class="col-md-6">{{ form.specialty.label(class="form-label") }}{{ form.specialty(class="form-control") }}</div>
+            <div class="col-md-3">{{ form.years_experience.label(class="form-label") }}{{ form.years_experience(class="form-control") }}</div>
+            <div class="col-md-3">{{ form.organization_id.label(class="form-label") }}{{ form.organization_id(class="form-select") }}</div>
+            <div class="col-12">{{ form.credentials_summary.label(class="form-label") }}{{ form.credentials_summary(class="form-control", rows="2") }}</div>
+            <div class="col-12">{{ form.bio.label(class="form-label") }}{{ form.bio(class="form-control", rows="3") }}</div>
+            <div class="col-12">{{ form.avatar.label(class="form-label") }}{{ form.avatar(class="form-control") }}</div>
+          </div>
+        {% endif %}
+        <div class="mt-4 d-flex gap-2">
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+          <a href="{{ url_for('dashboard.index') }}" class="btn btn-warm">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

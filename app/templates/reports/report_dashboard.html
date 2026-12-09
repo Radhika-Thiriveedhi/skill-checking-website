@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Reports & Analytics · SkillProof{% endblock %}
+{% block page_heading %}Reports & Performance Analytics{% endblock %}
+
+{% block app_content %}
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <a href="{{ url_for('reports.candidate_performance') }}" class="sp-card sp-card-hover p-4 d-block text-decoration-none">
+      <span class="sp-badge sp-badge-pine mb-2">Individual Dossier</span>
+      <h2 class="h5 text-dark">Candidate Performance Reports</h2>
+      <p class="small text-muted mb-0">Skill-wise scores, practical rubrics, and downloadable PDF dossiers.</p>
+    </a>
+  </div>
+  {% if not current_user.is_candidate %}
+  <div class="col-md-4">
+    <a href="{{ url_for('reports.assessment_performance') }}" class="sp-card sp-card-hover p-4 d-block text-decoration-none">
+      <span class="sp-badge sp-badge-terracotta mb-2">Cohort Metrics</span>
+      <h2 class="h5 text-dark">Assessment Completion & Distribution</h2>
+      <p class="small text-muted mb-0">Pass rates, score brackets, and candidate attempt trends.</p>
+    </a>
+  </div>
+  <div class="col-md-4">
+    <a href="{{ url_for('reports.organization_report') }}" class="sp-card sp-card-hover p-4 d-block text-decoration-none">
+      <span class="sp-badge sp-badge-ochre mb-2">Studio Rollup</span>
+      <h2 class="h5 text-dark">Organization Talent Report</h2>
+      <p class="small text-muted mb-0">Verified practitioners and active evaluations by organization.</p>
+    </a>
+  </div>
+  {% endif %}
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="sp-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 mb-0">Average Score by Skill</h2>
+        <a href="{{ url_for('reports.skill_analysis') }}" class="btn btn-sm btn-warm">Full Matrix</a>
+      </div>
+      <div class="sp-chart-container">
+        <canvas id="skillPerformanceChart"
+          data-labels='{{ skill_rows|map(attribute="skill.name")|list|tojson }}'
+          data-scores='{{ skill_rows|map(attribute="avg_score")|list|tojson }}'></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="sp-card p-4 h-100">
+      <h2 class="h5 mb-3">Quick PDF Report Exports</h2>
+      <div class="small fw-semibold text-muted mb-2">Candidates</div>
+      {% for cand in candidates[:4] %}
+      <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+        <span class="small fw-semibold">{{ cand.full_name }}</span>
+        <div class="d-flex gap-1">
+          <a href="{{ url_for('reports.candidate_performance', candidate_id=cand.id) }}" class="btn btn-sm btn-warm">View</a>
+          <a href="{{ url_for('reports.export_candidate_pdf', candidate_id=cand.id) }}" class="btn btn-sm btn-primary">PDF</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

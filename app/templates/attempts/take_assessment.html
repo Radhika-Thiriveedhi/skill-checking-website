@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}{{ assessment.title }} · In Progress{% endblock %}
+{% block page_heading %}{{ assessment.title }}{% endblock %}
+
+{% block app_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <span class="sp-badge sp-badge-pine">Question {{ q_num }} of {{ total_questions }}</span>
+    <span class="small text-muted ms-2" id="autoSaveStatus">Answers auto-save</span>
+  </div>
+  <div class="d-flex align-items-center gap-2">
+    <span class="small text-muted">Time Remaining:</span>
+    <span class="sp-timer-pill" id="assessmentTimer" data-seconds-remaining="{{ attempt.seconds_remaining }}">--:--</span>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <form method="POST" id="assessmentAttemptForm" action="{{ url_for('attempts.take_assessment', attempt_id=attempt.id, q=q_num) }}" data-autosave-url="{{ url_for('attempts.save_answer_api', attempt_id=attempt.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="question_id" value="{{ current_question.id }}">
+
+      <div class="sp-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="small text-muted fw-semibold">{{ current_question.section.title if current_question.section else assessment.skill.name }}</span>
+          <span class="sp-badge sp-badge-stone">{{ current_question.marks }} marks</span>
+        </div>
+
+        <h2 class="h5 mb-3">{{ current_question.prompt }}</h2>
+        {% if current_question.code_context %}
+          <pre class="sp-code-block mb-3">{{ current_question.code_context }}</pre>
+        {% endif %}
+
+        {% if current_question.question_type == 'mcq' %}
+          <div class="d-grid gap-2">
+            {% for opt in current_question.options %}
+            <label class="sp-option-card">
+              <input class="form-check-input mt-1" type="radio" name="selected_option_id" value="{{ opt.id }}"
+                {{ 'checked' if current_answer and current_answer.selected_option_id == opt.id }}>
+              <span><strong>{{ opt.option_label }}.</strong> {{ opt.option_text }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        {% else %}
+          <label class="form-label">Your Implementation / Explanation</label>
+          <textarea name="answer_text" class="form-control font-mono" rows="7" placeholder="Write a structured, clear response...">{{ current_answer.answer_text if current_answer else '' }}</textarea>
+        {% endif %}
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4 pt-3 border-top">
+          <button type="submit" name="nav_action" value="prev" class="btn btn-warm" {{ 'disabled' if q_num == 1 }}>
+            <i class="bi bi-arrow-left me-1"></i> Previous
+          </button>
+          <div class="d-flex gap-2">
+            {% if q_num < total_questions %}
+              <button type="submit" name="nav_action" value="next" class="btn btn-primary">
+                Save & Next <i class="bi bi-arrow-right ms-1"></i>
+              </button>
+            {% endif %}
+            <button type="submit" name="nav_action" value="finish" class="btn btn-terracotta" data-confirm="Submit assessment now for grading?">
+              <i class="bi bi-check2-circle me-1"></i> Submit Assessment
+            </button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="sp-card p-4">
+      <h3 class="h6 mb-3">Question Navigator</h3>
+      <div class="d-flex flex-wrap gap-2">
+        {% for q in questions %}
+          {% set is_answered = q.id in answers_map and (answers_map[q.id].selected_option_id or answers_map[q.id].answer_text) %}
+          <a href="{{ url_for('attempts.take_assessment', attempt_id=attempt.id, q=loop.index) }}"
+             class="sp-question-palette-btn d-inline-flex align-items-center justify-content-center text-decoration-none {{ 'current' if loop.index == q_num else ('answered' if is_answered else '') }}">
+            {{ loop.index }}
+          </a>
+        {% endfor %}
+      </div>
+      <hr>
+      <div class="small text-muted">
+        <span class="sp-badge sp-badge-pine me-1">Green</span> Answered ·
+        <span class="sp-badge sp-badge-terracotta ms-1">Terracotta</span> Current
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/assessment.js') }}"></script>
+<script src="{{ url_for('static', filename='js/assessment_timer.js') }}"></script>
+{% endblock %}

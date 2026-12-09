@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Search Candidates · SkillProof{% endblock %}
+{% block page_heading %}Search Talent by Practical Skill{% endblock %}
+
+{% block app_content %}
+<div class="sp-card p-4 mb-4">
+  <form method="GET" class="row g-3 align-items-end">
+    <div class="col-md-5">
+      <label class="form-label">Keyword, Name, or Location</label>
+      <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="e.g. Rohan, Python, Bengaluru...">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Filter by Skill</label>
+      <select name="skill_id" class="form-select">
+        <option value="">Any Skill</option>
+        {% for s in skills %}
+          <option value="{{ s.id }}" {{ 'selected' if active_skill_id == s.id }}>{{ s.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3 d-flex gap-2 align-items-center">
+      <div class="form-check me-2">
+        <input class="form-check-input" type="checkbox" id="verifiedOnly" name="verified_only" value="1" {{ 'checked' if verified_only }}>
+        <label class="form-check-label small" for="verifiedOnly">Verified only</label>
+      </div>
+      <button type="submit" class="btn btn-primary">Search</button>
+    </div>
+  </form>
+</div>
+
+<div class="row g-3">
+  {% for cand in candidates %}
+  <div class="col-md-6 col-lg-4">
+    <div class="sp-card p-4 h-100 d-flex flex-column justify-content-between">
+      <div>
+        <div class="d-flex align-items-center gap-3 mb-2">
+          <div class="sp-avatar-lg" style="width:48px;height:48px;font-size:1rem;">{{ cand.initials }}</div>
+          <div>
+            <div class="fw-bold">{{ cand.full_name }}</div>
+            <div class="small text-muted">{{ cand.candidate_profile.location if cand.candidate_profile else '' }}</div>
+          </div>
+        </div>
+        <p class="small text-muted mb-2">{{ cand.candidate_profile.headline if cand.candidate_profile else 'Candidate' }}</p>
+        <div class="d-flex flex-wrap gap-1 mb-3">
+          {% for cs in cand.candidate_skills[:4] %}
+            <span class="sp-badge {{ 'sp-badge-pine' if cs.is_verified else 'sp-badge-stone' }}">{{ cs.skill.name }}</span>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('candidates.candidate_details', candidate_id=cand.id) }}" class="btn btn-sm btn-warm flex-grow-1">View Dossier</a>
+        <a href="{{ url_for('assignments.assign_assessment', candidate_id=cand.id) }}" class="btn btn-sm btn-primary">Assign</a>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="col-12"><div class="sp-card p-4 text-center text-muted">No matching candidates found.</div></div>
+  {% endfor %}
+</div>
+{% endblock %}

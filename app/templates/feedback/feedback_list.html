@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Feedback · SkillProof{% endblock %}
+{% block page_heading %}Mentor & Evaluator Feedback{% endblock %}
+
+{% block app_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <p class="small text-muted mb-0">Constructive reviews and guidance shared between evaluators and candidates.</p>
+  <a href="{{ url_for('feedback.submit_feedback') }}" class="btn btn-sm btn-primary"><i class="bi bi-chat-plus me-1"></i> Send Feedback</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="sp-card p-4 h-100">
+      <h2 class="h5 mb-3">Received Feedback</h2>
+      {% for f in received %}
+      <div class="border rounded p-3 mb-2 {{ 'bg-light' if not f.is_read else '' }}">
+        <div class="d-flex justify-content-between align-items-start mb-1">
+          <div class="fw-bold">{{ f.subject }}</div>
+          <span class="sp-badge sp-badge-pine">{{ f.category|replace('_',' ')|title }}</span>
+        </div>
+        <p class="small mb-2">{{ f.message }}</p>
+        <div class="d-flex justify-content-between align-items-center small text-muted">
+          <span>From {{ f.sender.full_name }} · {{ f.created_at|time_ago }}</span>
+          {% if not f.is_read %}
+          <form method="POST" action="{{ url_for('feedback.mark_read', feedback_id=f.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm btn-warm">Mark Read</button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+      {% else %}
+      <p class="small text-muted mb-0">No feedback received yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="sp-card p-4 h-100">
+      <h2 class="h5 mb-3">Sent Feedback</h2>
+      {% for f in sent %}
+      <div class="border rounded p-3 mb-2">
+        <div class="fw-bold">{{ f.subject }}</div>
+        <p class="small mb-1">{{ f.message }}</p>
+        <div class="small text-muted">To {{ f.recipient.full_name }} · {{ f.created_at|time_ago }}</div>
+      </div>
+      {% else %}
+      <p class="small text-muted mb-0">No feedback sent yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

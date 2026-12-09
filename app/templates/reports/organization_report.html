@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Organization Report · SkillProof{% endblock %}
+{% block page_heading %}Organization Talent & Verification Report{% endblock %}
+
+{% block app_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <select class="form-select form-select-sm" style="max-width:340px;" onchange="if(this.value) window.location=this.value;">
+    {% for o in report.organizations %}
+      <option value="{{ url_for('reports.organization_report', org_id=o.id) }}" {{ 'selected' if report.organization and report.organization.id == o.id }}>{{ o.name }}</option>
+    {% endfor %}
+  </select>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="sp-stat-tile"><div class="small text-muted">Org Verifications</div><div class="sp-stat-value">{{ report.verified_records|length }}</div></div></div>
+  <div class="col-md-4"><div class="sp-stat-tile terracotta"><div class="small text-muted">Org Assessments</div><div class="sp-stat-value">{{ report.assessments|length }}</div></div></div>
+  <div class="col-md-4"><div class="sp-stat-tile plum"><div class="small text-muted">Platform Candidates</div><div class="sp-stat-value">{{ report.total_candidates }}</div></div></div>
+</div>
+
+<div class="sp-card p-4">
+  <h2 class="h5 mb-3">Verified Talent Ledger{% if report.organization %} · {{ report.organization.name }}{% endif %}</h2>
+  <table class="table table-sp">
+    <thead><tr><th>Candidate</th><th>Skill</th><th>Level</th><th>Score</th><th>Evaluator</th><th>Code</th></tr></thead>
+    <tbody>
+      {% for v in report.verified_records %}
+      <tr>
+        <td class="fw-semibold">{{ v.candidate.full_name }}</td>
+        <td>{{ v.skill.name }}</td>
+        <td><span class="sp-badge sp-badge-pine">{{ v.verification_level }}</span></td>
+        <td>{{ v.score_achieved|round(1) }}%</td>
+        <td class="small">{{ v.evaluator.full_name }}</td>
+        <td class="font-mono small">{{ v.verification_code }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="text-center text-muted">No verified records under this organization yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

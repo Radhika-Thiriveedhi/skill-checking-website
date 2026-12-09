@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Review Work · SkillProof{% endblock %}
+{% block page_heading %}Evaluator Rubric Review{% endblock %}
+
+{% block app_content %}
+<form method="POST">
+  {{ form.hidden_tag() }}
+  <div class="row g-4">
+    <div class="col-lg-7">
+      {% if submission %}
+      <div class="sp-card p-4 mb-4">
+        <span class="sp-badge sp-badge-terracotta mb-2">{{ submission.task.skill.name }}</span>
+        <h2 class="h4 mb-1">{{ submission.title }}</h2>
+        <div class="small text-muted mb-3">Candidate: <strong>{{ submission.candidate.full_name }}</strong> · v{{ submission.version_number }}</div>
+        <p class="small">{{ submission.summary }}</p>
+        {% if submission.github_url %}
+          <a href="{{ submission.github_url }}" target="_blank" class="btn btn-sm btn-warm me-2"><i class="bi bi-github me-1"></i> Inspect GitHub</a>
+        {% endif %}
+        {% for f in submission.files %}
+          <a href="{{ url_for('submissions.download_file', file_id=f.id) }}" class="btn btn-sm btn-warm"><i class="bi bi-download me-1"></i> {{ f.original_filename }}</a>
+        {% endfor %}
+      </div>
+
+      <div class="sp-card p-4">
+        <h3 class="h5 mb-3">Scoring Rubric</h3>
+        {% for item in rubric %}
+        <div class="sp-rubric-row">
+          <div class="row align-items-center g-2">
+            <div class="col-md-5">
+              <div class="fw-bold">{{ item.name }}</div>
+              <div class="small text-muted">Max: {{ item.max_marks }} marks</div>
+            </div>
+            <div class="col-md-3">
+              <input type="number" step="0.5" min="0" max="{{ item.max_marks }}"
+                     name="criterion_score_{{ loop.index }}"
+                     value="{{ (item.max_marks * 0.85)|round(1) }}"
+                     data-max="{{ item.max_marks }}"
+                     class="form-control rubric-score-input">
+            </div>
+            <div class="col-md-4">
+              <input type="text" name="criterion_remark_{{ loop.index }}" class="form-control form-control-sm" placeholder="Criterion note...">
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% elif attempt %}
+      <div class="sp-card p-4">
+        <h2 class="h4 mb-3">Assessment Attempt · {{ attempt.assessment.title }}</h2>
+        <p class="small text-muted">Candidate: {{ attempt.candidate.full_name }} · Objective Score: {{ attempt.objective_score }}</p>
+        {% for ans in attempt.answers %}
+          {% if ans.question.question_type != 'mcq' %}
+          <div class="border rounded p-3 mb-3">
+            <div class="fw-bold mb-1">{{ ans.question.prompt }} (Max {{ ans.question.marks }})</div>
+            <div class="sp-sand-panel p-2 small mb-2">{{ ans.answer_text or 'No response' }}</div>
+            <div class="row g-2">
+              <div class="col-4">
+                <label class="form-label small">Marks Awarded</label>
+                <input type="number" step="0.5" min="0" max="{{ ans.question.marks }}" name="q_marks_{{ ans.question_id }}" value="{{ ans.marks_awarded }}" class="form-control form-control-sm">
+              </div>
+              <div class="col-8">
+                <label class="form-label small">Evaluator Remark</label>
+                <input type="text" name="q_note_{{ ans.question_id }}" value="{{ ans.evaluator_note }}" class="form-control form-control-sm">
+              </div>
+            </div>
+          </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="col-lg-5">
+      {% if submission %}
+      <div class="sp-score-summary-box mb-4">
+        <div class="small text-uppercase" style="opacity:0.85;">Live Rubric Total</div>
+        <div class="d-flex justify-content-between align-items-baseline mt-1">
+          <div class="h2 text-white mb-0" id="rubricTotalScore">--</div>
+          <div class="h4 text-white mb-0" id="rubricPercentage">--%</div>
+        </div>
+        <div class="small mt-1">Suggested Tier: <strong id="rubricTierLabel">Proficient</strong></div>
+      </div>
+      {% endif %}
+
+      <div class="sp-card p-4">
+        <h3 class="h5 mb-3">Decision & Verification</h3>
+        <div class="mb-3">{{ form.decision.label(class="form-label") }}{{ form.decision(class="form-select") }}</div>
+        <div class="form-check mb-3">{{ form.verify_skill(class="form-check-input") }} {{ form.verify_skill.label(class="form-check-label small") }}</div>
+        <div class="mb-3">{{ form.verification_level.label(class="form-label") }}{{ form.verification_level(class="form-select") }}</div>
+        <div class="mb-3">{{ form.strengths.label(class="form-label") }}{{ form.strengths(class="form-control", rows="2") }}</div>
+        <div class="mb-3">{{ form.improvements.label(class="form-label") }}{{ form.improvements(class="form-control", rows="2") }}</div>
+        <div class="mb-3">{{ form.summary_comments.label(class="form-label") }}{{ form.summary_comments(class="form-control", rows="3", placeholder="Summarize evaluation findings for the candidate...") }}</div>
+        <div class="mb-3">{{ form.badge_note.label(class="form-label") }}{{ form.badge_note(class="form-control", placeholder="Optional citation on badge") }}</div>
+        <button type="submit" class="btn btn-terracotta w-100">Publish Evaluation & Notify</button>
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/evaluation.js') }}"></script>
+{% endblock %}

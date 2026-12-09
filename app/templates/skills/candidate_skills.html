@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}My Skills · SkillProof{% endblock %}
+{% block page_heading %}My Skill Portfolio{% endblock %}
+
+{% block app_content %}
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="sp-card p-4">
+      <h2 class="h5 mb-3">Add or Update a Skill</h2>
+      <form method="POST">
+        {{ form.hidden_tag() }}
+        <div class="mb-3">{{ form.skill_id.label(class="form-label") }}{{ form.skill_id(class="form-select") }}</div>
+        <div class="row g-2 mb-3">
+          <div class="col-7">{{ form.self_rating.label(class="form-label") }}{{ form.self_rating(class="form-select") }}</div>
+          <div class="col-5">{{ form.years_used.label(class="form-label") }}{{ form.years_used(class="form-control") }}</div>
+        </div>
+        <div class="mb-3">{{ form.evidence_note.label(class="form-label") }}{{ form.evidence_note(class="form-control", rows="2", placeholder="Projects or context where you used this skill") }}</div>
+        <button type="submit" class="btn btn-primary w-100">Save to Profile</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="sp-card p-4">
+      <h2 class="h5 mb-3">Declared & Verified Skills</h2>
+      {% if my_skills %}
+        <div class="d-grid gap-2">
+          {% for cs in my_skills %}
+          <div class="border rounded p-3 d-flex justify-content-between align-items-center {{ 'sp-verified-seal' if cs.is_verified else '' }}">
+            <div>
+              <div class="fw-bold">{{ cs.skill.name }}</div>
+              <div class="small text-muted">Self-rating: {{ cs.self_rating }} · {{ cs.years_used }} yrs</div>
+              {% if cs.evidence_note %}<div class="small text-muted">{{ cs.evidence_note }}</div>{% endif %}
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              {% if cs.is_verified %}
+                <span class="sp-badge sp-badge-pine"><i class="bi bi-patch-check-fill"></i> {{ cs.verified_level }}</span>
+              {% else %}
+                <span class="sp-badge sp-badge-stone">Unverified</span>
+                <form method="POST" action="{{ url_for('skills.remove_my_skill', cs_id=cs.id) }}" class="d-inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-sm btn-warm" title="Remove"><i class="bi bi-trash"></i></button>
+                </form>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">Add your technical and practical skills on the left to build your dossier.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

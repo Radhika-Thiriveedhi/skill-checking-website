@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Verify Certificate · SkillProof{% endblock %}
+{% block page_heading %}Verify Credential Authenticity{% endblock %}
+
+{% block content %}
+<div class="{% if not current_user.is_authenticated %}container py-5{% endif %}">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <div class="sp-card p-4 p-md-5 mb-4">
+        <span class="sp-badge sp-badge-pine mb-2">Public Credential Lookup</span>
+        <h2 class="h3 mb-2">Verify a SkillProof Certificate</h2>
+        <p class="small text-muted mb-4">Enter a certificate ID (try <code class="fw-bold">SP-2026-PYT-7K9M</code> or <code class="fw-bold">SP-2026-SQL-4R2N</code>) to verify authenticity.</p>
+
+        <form method="POST" action="{{ url_for('certificates.verify_certificate') }}" class="d-flex gap-2">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="text" name="code" value="{{ lookup_code }}" class="form-control font-mono" placeholder="SP-2026-PYT-7K9M" required>
+          <button type="submit" class="btn btn-primary">Verify</button>
+        </form>
+      </div>
+
+      {% if certificate %}
+      <div class="sp-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <span class="sp-badge sp-badge-{{ 'pine' if certificate.is_valid else 'crimson' }}">
+            <i class="bi bi-shield-check"></i> {{ 'Authentic & Valid' if certificate.is_valid else 'Revoked Credential' }}
+          </span>
+          <span class="font-mono small">{{ certificate.certificate_code }}</span>
+        </div>
+        <h3 class="h4 mb-1">{{ certificate.candidate.full_name }}</h3>
+        <div class="mb-2">{{ certificate.title }} — <strong>{{ certificate.level }}</strong> ({{ certificate.score|round(1) }}%)</div>
+        <div class="small text-muted">Verified by {{ certificate.issuer.full_name }} · Issued {{ certificate.issued_at|format_date }}</div>
+      </div>
+      {% elif searched %}
+      <div class="sp-sand-panel p-4 text-center text-muted">No matching valid certificate record was found for that ID.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

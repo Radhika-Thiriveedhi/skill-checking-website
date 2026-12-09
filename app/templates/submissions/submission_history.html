@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Submission History · SkillProof{% endblock %}
+{% block page_heading %}Project Submission Version History{% endblock %}
+
+{% block app_content %}
+<div class="sp-card p-4">
+  <table class="table table-sp">
+    <thead><tr><th>Submitted</th><th>Title</th><th>Version</th><th>Task</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for sub in submissions %}
+      <tr>
+        <td class="small text-muted">{{ sub.submitted_at|format_datetime }}</td>
+        <td class="fw-semibold">{{ sub.title }}</td>
+        <td>v{{ sub.version_number }}</td>
+        <td class="small">{{ sub.task.title }}</td>
+        <td><span class="sp-badge sp-badge-{{ 'pine' if sub.status == 'approved' else 'ochre' }}">{{ sub.status|replace('_',' ')|title }}</span></td>
+        <td><a href="{{ url_for('submissions.submission_details', submission_id=sub.id) }}" class="btn btn-sm btn-warm">Open</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

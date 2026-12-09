@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Organizations · SkillProof{% endblock %}
+{% block page_heading %}Partner Organizations{% endblock %}
+
+{% block app_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <p class="text-muted mb-0">Studios, companies, and institutions evaluating talent on SkillProof.</p>
+  {% if current_user.is_org_admin or current_user.is_super_admin %}
+    <a href="{{ url_for('organizations.add_organization') }}" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i> New Organization</a>
+  {% endif %}
+</div>
+
+<div class="row g-3">
+  {% for org in organizations %}
+  <div class="col-md-6 col-lg-4">
+    <div class="sp-card sp-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+      <div>
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <h2 class="h5 mb-0">{{ org.name }}</h2>
+          <span class="sp-badge sp-badge-{{ 'pine' if org.is_verified else 'ochre' }}">{{ 'Verified' if org.is_verified else 'Unverified' }}</span>
+        </div>
+        <div class="small text-muted mb-2">{{ org.industry }} · {{ org.location or 'Remote' }}</div>
+        <p class="small">{{ org.description|truncate(120) }}</p>
+      </div>
+      <a href="{{ url_for('organizations.organization_details', org_id=org.id) }}" class="btn btn-sm btn-warm mt-2">Open Workspace</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

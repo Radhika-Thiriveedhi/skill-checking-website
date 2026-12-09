@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ verification.badge_title }} · SkillProof{% endblock %}
+{% block page_heading %}Verification Record · {{ verification.verification_code }}{% endblock %}
+
+{% block app_content %}
+<div class="sp-card p-4">
+  <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
+    <div>
+      <span class="sp-badge sp-badge-{{ 'pine' if verification.status == 'verified' else 'crimson' }} mb-2">{{ verification.status|upper }} · {{ verification.verification_level }}</span>
+      <h2 class="h3 mb-1">{{ verification.badge_title }}</h2>
+      <div class="small text-muted">
+        Candidate: <strong>{{ verification.candidate.full_name }}</strong> ·
+        Verified By: <strong>{{ verification.evaluator.full_name }}</strong> ·
+        Date: {{ verification.verified_at|format_datetime }}
+      </div>
+    </div>
+    <div class="sp-stat-value">{{ verification.score_achieved|round(1) }}%</div>
+  </div>
+  <p class="sp-sand-panel p-3 small">{{ verification.notes or 'Verified through SkillProof practical rubric evaluation.' }}</p>
+  <div class="d-flex flex-wrap gap-2 mt-3">
+    {% if verification.evaluation %}
+      <a href="{{ url_for('evaluations.evaluation_details', evaluation_id=verification.evaluation_id) }}" class="btn btn-sm btn-warm">Linked Evaluation</a>
+    {% endif %}
+    {% if verification.certificates %}
+      <a href="{{ url_for('certificates.certificate_details', cert_id=verification.certificates[0].id) }}" class="btn btn-sm btn-primary">View Certificate</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

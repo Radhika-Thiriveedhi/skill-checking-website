@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Candidate Report · {{ report.candidate.full_name }}{% endblock %}
+{% block page_heading %}Candidate Performance Report · {{ report.candidate.full_name }}{% endblock %}
+
+{% block app_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 no-print">
+  {% if all_candidates|length > 1 %}
+  <form method="GET" class="d-flex gap-2 align-items-center">
+    <select class="form-select form-select-sm" onchange="if(this.value) window.location=this.value;">
+      {% for c in all_candidates %}
+        <option value="{{ url_for('reports.candidate_performance', candidate_id=c.id) }}" {{ 'selected' if c.id == report.candidate.id }}>{{ c.full_name }}</option>
+      {% endfor %}
+    </select>
+  </form>
+  {% else %}<div></div>{% endif %}
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('reports.export_candidate_pdf', candidate_id=report.candidate.id) }}" class="btn btn-sm btn-primary"><i class="bi bi-file-earmark-pdf me-1"></i> Export PDF Report</a>
+    <button onclick="window.print()" class="btn btn-sm btn-warm">Print</button>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="sp-stat-tile"><div class="small text-muted">Verified Skills</div><div class="sp-stat-value">{{ report.verifications|length }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="sp-stat-tile terracotta"><div class="small text-muted">Avg Assessment</div><div class="sp-stat-value">{{ report.avg_test_score }}%</div></div></div>
+  <div class="col-6 col-lg-3"><div class="sp-stat-tile ochre"><div class="small text-muted">Avg Practical</div><div class="sp-stat-value">{{ report.avg_practical_score }}%</div></div></div>
+  <div class="col-6 col-lg-3"><div class="sp-stat-tile plum"><div class="small text-muted">Test Pass Rate</div><div class="sp-stat-value">{{ report.pass_rate }}%</div></div></div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="sp-card p-4 h-100">
+      <h2 class="h5 mb-3">Skill-Wise Proficiency Breakdown</h2>
+      {% for item in report.skill_breakdown %}
+      <div class="mb-3">
+        <div class="d-flex justify-content-between small fw-semibold mb-1">
+          <span>{{ item.skill }}</span>
+          <span>{{ item.avg_score }}% ({{ item.records }} records)</span>
+        </div>
+        <div class="sp-progress-warm"><div class="bar" style="width: {{ item.avg_score }}%;"></div></div>
+      </div>
+      {% else %}
+      <p class="small text-muted mb-0">No graded records yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="sp-card p-4 h-100">
+      <h2 class="h5 mb-3">Evaluation History</h2>
+      {% for ev in report.evaluations %}
+      <div class="border rounded p-3 mb-2 d-flex justify-content-between align-items-center">
+        <div>
+          <div class="fw-semibold">{{ ev.submission.title if ev.submission else 'Assessment Attempt' }}</div>
+          <div class="small text-muted">{{ ev.evaluated_at|format_date }} · {{ ev.evaluator.full_name }}</div>
+        </div>
+        <span class="sp-badge sp-badge-pine">{{ ev.percentage|round(1) }}%</span>
+      </div>
+      {% else %}
+      <p class="small text-muted mb-0">No evaluations logged yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

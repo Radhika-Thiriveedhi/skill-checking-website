@@ -1,0 +1,26 @@
+/* Reports, Analytics, and Print-Friendly Layouts */
+
+.sp-chart-container {
+  position: relative;
+  height: 290px;
+  width: 100%;
+}
+
+.sp-progress-warm {
+  height: 9px;
+  background: var(--sp-sand);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.sp-progress-warm > .bar {
+  height: 100%;
+  background: var(--sp-pine);
+  border-radius: 999px;
+}
+
+@media print {
+  .sp-sidebar, .sp-topbar, .no-print { display: none !important; }
+  body { background: #FFFFFF !important; }
+  .sp-card { box-shadow: none !important; border-color: #CCC !important; }
+}

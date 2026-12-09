@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Preview · {{ assessment.title }}{% endblock %}
+{% block page_heading %}Assessment Preview · {{ assessment.title }}{% endblock %}
+
+{% block app_content %}
+<div class="sp-card p-4 mb-3 d-flex justify-content-between align-items-center">
+  <div>
+    <strong>{{ assessment.title }}</strong> · {{ assessment.duration_minutes }} mins · {{ assessment.computed_total_marks }} marks
+  </div>
+  <a href="{{ url_for('questions.question_list', assessment_id=assessment.id) }}" class="btn btn-sm btn-warm">Back to Questions</a>
+</div>
+
+{% for q in assessment.questions %}
+<div class="sp-card p-4 mb-3">
+  <div class="small text-muted mb-1">Question {{ loop.index }} ({{ q.marks }} marks)</div>
+  <div class="fw-semibold mb-2">{{ q.prompt }}</div>
+  {% if q.code_context %}<pre class="sp-code-block mb-3">{{ q.code_context }}</pre>{% endif %}
+  {% if q.question_type == 'mcq' %}
+    <div class="d-grid gap-2">
+      {% for opt in q.options %}
+        <div class="sp-option-card"><span class="fw-bold">{{ opt.option_label }}.</span> <span>{{ opt.option_text }}</span></div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <textarea class="form-control" rows="3" disabled placeholder="Candidate descriptive response box..."></textarea>
+  {% endif %}
+</div>
+{% endfor %}
+{% endblock %}

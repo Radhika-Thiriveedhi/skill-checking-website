@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Admin Users · SkillProof{% endblock %}
+{% block page_heading %}User Management{% endblock %}
+
+{% block app_content %}
+<div class="d-flex flex-wrap gap-2 mb-3">
+  <a href="{{ url_for('admin.users') }}" class="btn btn-sm {{ 'btn-primary' if not role_filter else 'btn-warm' }}">All</a>
+  {% for r in valid_roles %}
+    <a href="{{ url_for('admin.users', role=r) }}" class="btn btn-sm {{ 'btn-primary' if role_filter == r else 'btn-warm' }}">{{ r|replace('_',' ')|title }}</a>
+  {% endfor %}
+</div>
+
+<div class="sp-card p-3">
+  <div class="table-responsive">
+    <table class="table table-sp">
+      <thead><tr><th>User</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td class="fw-semibold">{{ u.full_name }} <span class="small text-muted">@{{ u.username }}</span></td>
+          <td class="small">{{ u.email }}</td>
+          <td><span class="sp-badge sp-badge-stone">{{ u.role_label }}</span></td>
+          <td><span class="sp-badge sp-badge-{{ 'pine' if u.is_active else 'crimson' }}">{{ 'Active' if u.is_active else 'Inactive' }}</span></td>
+          <td class="d-flex gap-2">
+            {% if current_user.is_super_admin and u.id != current_user.id %}
+            <form method="POST" action="{{ url_for('admin.toggle_user', user_id=u.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-sm btn-warm">{{ 'Disable' if u.is_active else 'Enable' }}</button>
+            </form>
+            <form method="POST" action="{{ url_for('admin.change_role', user_id=u.id) }}" class="d-flex gap-1">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <select name="role" class="form-select form-select-sm" style="width:140px;">
+                {% for r in valid_roles %}
+                  <option value="{{ r }}" {{ 'selected' if u.role == r }}>{{ r|replace('_',' ')|title }}</option>
+                {% endfor %}
+              </select>
+              <button type="submit" class="btn btn-sm btn-primary">Save</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

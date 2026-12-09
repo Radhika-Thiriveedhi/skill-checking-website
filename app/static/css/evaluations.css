@@ -1,0 +1,26 @@
+/* Evaluator Rubric Workbench & Certificate Preview */
+
+.sp-rubric-row {
+  background: var(--sp-surface);
+  border: 1px solid var(--sp-border);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.sp-score-summary-box {
+  background: var(--sp-pine);
+  color: #FAF8F5;
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+}
+
+.sp-certificate-frame {
+  background: url('../images/certificate-bg.png') center/cover no-repeat, #FAF8F5;
+  border: 6px double var(--sp-pine);
+  outline: 1px solid var(--sp-terracotta);
+  outline-offset: -12px;
+  border-radius: var(--radius-md);
+  padding: 3rem 2.2rem;
+  text-align: center;
+}
