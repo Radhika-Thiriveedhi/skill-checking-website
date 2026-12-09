@@ -25,3 +25,9 @@ pytest -v
 ```
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/API_REFERENCE.md](docs/API_REFERENCE.md), and [docs/SECURITY.md](docs/SECURITY.md) for detailed technical guides.
+
+## Default Seeded Demo Accounts (Local Development)
+- Super Admin: `admin@skillproof.io` / `Admin@123`
+- Organization Admin: `meera.nair@kaverisystems.in` / `OrgAdmin@123`
+- Evaluator: `arjun.menon@kaverisystems.in` / `Evaluator@123`
+- Candidate: `rohan.deshmukh@example.com` / `Candidate@123`
