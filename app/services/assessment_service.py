@@ -107,7 +107,7 @@ def get_assessment_completion_metrics() -> dict:
 
 
 def validate_rubric_weights(criteria: list[dict]) -> tuple[bool, int]:
-    """Verify non-empty rubric criteria have positive weights summing cleanly."""
+    """Check that practical task rubric criteria have positive integer weights summing to 100."""
     if not criteria:
         return False, 0
     weights = [int(item.get("max_marks", 0)) for item in criteria]
