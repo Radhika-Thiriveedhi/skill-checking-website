@@ -9,19 +9,22 @@ from app.models.project_submission import ProjectSubmission
 from app.models.submission_file import SubmissionFile
 from app.services.submission_service import create_project_submission, update_project_submission
 from app.utils.file_handler import resolve_safe_path
+from app.utils.route_helpers import extract_submission_payload
 
 submission_bp = Blueprint("submissions", __name__, url_prefix="/submissions")
+
+
+def _scoped_submissions():
+    query = ProjectSubmission.query
+    if current_user.role == "candidate":
+        query = query.filter_by(candidate_id=current_user.id)
+    return query.order_by(ProjectSubmission.submitted_at.desc()).all()
 
 
 @submission_bp.route("/")
 @login_required
 def submission_list():
-    if current_user.role == "candidate":
-        submissions = ProjectSubmission.query.filter_by(candidate_id=current_user.id).order_by(
-            ProjectSubmission.submitted_at.desc()
-        ).all()
-    else:
-        submissions = ProjectSubmission.query.order_by(ProjectSubmission.submitted_at.desc()).all()
+    submissions = _scoped_submissions()
     return render_template("submissions/submission_list.html", submissions=submissions)
 
 
@@ -40,14 +43,7 @@ def submit_project(task_id: int | None = None):
         files = request.files.getlist("project_file")
         submission, err = create_project_submission(
             candidate_id=current_user.id,
-            form_data={
-                "task_id": form.task_id.data,
-                "title": form.title.data,
-                "tech_stack": form.tech_stack.data,
-                "github_url": form.github_url.data,
-                "live_demo_url": form.live_demo_url.data,
-                "summary": form.summary.data,
-            },
+            form_data=extract_submission_payload(form, include_task=True),
             uploaded_files=files,
         )
         if err:
@@ -88,13 +84,7 @@ def edit_submission(submission_id: int):
         files = request.files.getlist("project_file")
         _, err = update_project_submission(
             submission,
-            {
-                "title": form.title.data,
-                "tech_stack": form.tech_stack.data,
-                "github_url": form.github_url.data,
-                "live_demo_url": form.live_demo_url.data,
-                "summary": form.summary.data,
-            },
+            extract_submission_payload(form, include_task=False),
             uploaded_files=files,
         )
         if err:
@@ -108,12 +98,7 @@ def edit_submission(submission_id: int):
 @submission_bp.route("/history")
 @login_required
 def submission_history():
-    if current_user.role == "candidate":
-        submissions = ProjectSubmission.query.filter_by(candidate_id=current_user.id).order_by(
-            ProjectSubmission.submitted_at.desc()
-        ).all()
-    else:
-        submissions = ProjectSubmission.query.order_by(ProjectSubmission.submitted_at.desc()).all()
+    submissions = _scoped_submissions()
     return render_template("submissions/submission_history.html", submissions=submissions)
 
 
