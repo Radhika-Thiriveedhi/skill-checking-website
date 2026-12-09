@@ -45,6 +45,14 @@ def audit_repository() -> list[str]:
         if rel.endswith(".js") and ".innerHTML" in text:
             issues.append(f"Disallowed innerHTML DOM sink in {rel}")
 
+    req_headers = ("Referrer-Policy", "Permissions-Policy", "X-Frame-Options", "X-Content-Type-Options")
+    init_py = os.path.join(ROOT, "app", "__init__.py")
+    if os.path.isfile(init_py):
+        content = open(init_py, encoding="utf-8").read()
+        for hdr in req_headers:
+            if hdr not in content:
+                issues.append(f"Missing security header {hdr} in app/__init__.py")
+
     return issues
 
 
