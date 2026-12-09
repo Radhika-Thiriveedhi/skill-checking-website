@@ -68,3 +68,11 @@ def mark_all_read(user_id: int) -> int:
     )
     db.session.commit()
     return updated
+
+
+
+def get_unread_summary(user_id: int) -> dict:
+    """Return unread and total notification counts for the signed-in user."""
+    unread = Notification.query.filter_by(user_id=user_id, is_read=False).count()
+    total = Notification.query.filter_by(user_id=user_id).count()
+    return {"unread": unread, "total": total, "read": max(0, total - unread)}
