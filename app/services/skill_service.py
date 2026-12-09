@@ -77,3 +77,14 @@ def remove_candidate_skill(candidate_id: int, candidate_skill_id: int) -> bool:
     db.session.delete(item)
     db.session.commit()
     return True
+
+
+
+def get_skill_pass_summary(skill_id: int) -> dict:
+    """Summarize verified awards and mean achieved score for a catalog skill."""
+    verified_rows = SkillVerification.query.filter_by(skill_id=skill_id, status="verified").all()
+    if not verified_rows:
+        return {"skill_id": skill_id, "verified_count": 0, "average_score": 0.0}
+    avg = round(sum(float(v.score_achieved or 0.0) for v in verified_rows) / len(verified_rows), 1)
+    levels = sorted({v.verification_level for v in verified_rows if v.verification_level})
+    return {"skill_id": skill_id, "verified_count": len(verified_rows), "average_score": avg, "levels": levels}
