@@ -80,3 +80,29 @@ def test_submission_blocks_disallowed_file_and_cross_candidate_download(client, 
     if file_id:
         login_as(client, "ananya.iyer@example.com", "Candidate@123")
         assert client.get(f"/submissions/download/{file_id}").status_code == 403
+
+
+
+def test_candidate_can_edit_own_submission_metadata(client, app):
+    login_as(client, "rohan.deshmukh@example.com", "Candidate@123")
+    with app.app_context():
+        from app.models import User
+
+        rohan = User.query.filter_by(email="rohan.deshmukh@example.com").first()
+        sub = ProjectSubmission.query.filter_by(candidate_id=rohan.id).first()
+        sub_id = sub.id
+        task_id = sub.task_id
+
+    edit_res = client.post(
+        f"/submissions/{sub_id}/edit",
+        data={
+            "task_id": task_id,
+            "title": "Updated Submission Craft Title",
+            "tech_stack": "Python, Flask, pytest",
+            "github_url": "https://github.com/rohan/updated",
+            "live_demo_url": "",
+            "summary": "Refined submission notes with architectural clarity and full test coverage.",
+        },
+        follow_redirects=True,
+    )
+    assert edit_res.status_code == 200 and b"Updated Submission Craft Title" in edit_res.data
