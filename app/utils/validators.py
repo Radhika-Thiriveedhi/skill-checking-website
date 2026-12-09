@@ -63,7 +63,7 @@ def sanitize_csv_cell(value) -> str:
 
 
 def normalize_github_url(raw_url: str) -> str:
-    """Normalize https://github.com URLs cleanly by trimming whitespace and trailing slashes."""
+    """Trim and scheme-validate candidate repository URLs; reject unsafe schemes."""
     if not raw_url:
         return ""
     cleaned = raw_url.strip().rstrip("/")
