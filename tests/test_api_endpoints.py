@@ -81,3 +81,13 @@ def test_notifications_feedback_and_tasks_api_endpoints(client):
 
     tasks = client.get("/tasks/api/catalog")
     assert tasks.status_code == 200 and tasks.get_json()["count"] >= 3
+
+
+
+def test_assignments_summary_api_rbac(client):
+    login_as(client, "rohan.deshmukh@example.com", "Candidate@123")
+    assert client.get("/assignments/api/summary").status_code == 403
+
+    login_as(client, "arjun.menon@kaverisystems.in", "Evaluator@123")
+    res = client.get("/assignments/api/summary")
+    assert res.status_code == 200 and "by_status" in res.get_json()
