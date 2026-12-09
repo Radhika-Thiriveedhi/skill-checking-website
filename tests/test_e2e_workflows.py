@@ -1,4 +1,4 @@
-"""End-to-end multi-role verification and governance journeys."""
+"""End-to-end verification, certification, and governance workflows."""
 import io
 from app.models import Certificate, PracticalTask, ProjectSubmission, SkillVerification
 from tests.conftest import login_as
