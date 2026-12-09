@@ -1,27 +1,17 @@
 {% extends "base.html" %}
+{% from "partials/_form_macros.html" import render_organization_fields %}
 {% block title %}Add Organization · SkillProof{% endblock %}
 {% block page_heading %}Register Organization{% endblock %}
 
 {% block app_content %}
-<div class="row justify-content-center">
-  <div class="col-lg-7">
-    <div class="sp-card p-4">
-      <form method="POST">
-        {{ form.hidden_tag() }}
-        <div class="row g-3">
-          <div class="col-md-6">{{ form.name.label(class="form-label") }}{{ form.name(class="form-control") }}</div>
-          <div class="col-md-6">{{ form.industry.label(class="form-label") }}{{ form.industry(class="form-control") }}</div>
-          <div class="col-md-6">{{ form.location.label(class="form-label") }}{{ form.location(class="form-control") }}</div>
-          <div class="col-md-6">{{ form.contact_email.label(class="form-label") }}{{ form.contact_email(class="form-control") }}</div>
-          <div class="col-12">{{ form.website.label(class="form-label") }}{{ form.website(class="form-control") }}</div>
-          <div class="col-12">{{ form.description.label(class="form-label") }}{{ form.description(class="form-control", rows="3") }}</div>
-        </div>
-        <div class="mt-4 d-flex gap-2">
-          <button type="submit" class="btn btn-primary">Create Organization</button>
-          <a href="{{ url_for('organizations.organization_list') }}" class="btn btn-warm">Cancel</a>
-        </div>
-      </form>
+<div class="row justify-content-center"><div class="col-lg-7"><div class="sp-card p-4">
+  <form method="POST">
+    {{ form.hidden_tag() }}
+    {{ render_organization_fields(form) }}
+    <div class="mt-4 d-flex gap-2">
+      <button type="submit" class="btn btn-primary">Create Organization</button>
+      <a href="{{ url_for('organizations.organization_list') }}" class="btn btn-warm">Cancel</a>
     </div>
-  </div>
-</div>
+  </form>
+</div></div></div>
 {% endblock %}
