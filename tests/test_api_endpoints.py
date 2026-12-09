@@ -57,3 +57,11 @@ def test_verifications_list_json_api(client):
     login_as(client, "rohan.deshmukh@example.com", "Candidate@123")
     res = client.get("/verification/api/list")
     assert res.status_code == 200 and res.get_json()["count"] >= 1
+
+
+def test_admin_overview_json_api_enforces_rbac(client):
+    login_as(client, "arjun.menon@kaverisystems.in", "Evaluator@123")
+    assert client.get("/admin/api/overview").status_code == 403
+    login_as(client, "admin@skillproof.io", "Admin@123")
+    res = client.get("/admin/api/overview")
+    assert res.status_code == 200 and res.get_json()["users"] >= 7
