@@ -22,3 +22,26 @@ def test_readiness_handles_unknown_candidate_id(app):
         empty_score = compute_candidate_readiness_score(999999)
         assert empty_score["readiness_score"] == 0 and empty_score["tier"] == "In Progress"
         assert get_verified_skill_ratio(999999) == {"claimed": 0, "verified": 0, "verification_ratio": 0.0}
+
+
+
+def test_candidate_readiness_and_attempt_history_apis(client):
+    assert client.get("/candidates/api/readiness").status_code == 302
+    assert client.get("/attempts/api/my-history").status_code == 302
+
+    login_as(client, "rohan.deshmukh@example.com", "Candidate@123")
+    r_res = client.get("/candidates/api/readiness")
+    assert r_res.status_code == 200
+    r_json = r_res.get_json()
+    assert r_json["role"] == "candidate" and "skill_coverage" in r_json
+
+    h_res = client.get("/attempts/api/my-history")
+    assert h_res.status_code == 200 and "attempts" in h_res.get_json()
+
+
+
+def test_attempt_history_items_include_attempt_number(client):
+    login_as(client, "rohan.deshmukh@example.com", "Candidate@123")
+    data = client.get("/attempts/api/my-history").get_json()
+    for item in data["attempts"]:
+        assert "attempt_number" in item and "percentage" in item
