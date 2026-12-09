@@ -1,6 +1,6 @@
 """Evaluator and mentor feedback routes."""
 
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import Blueprint, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 from app.forms.feedback_forms import FeedbackForm
 from app.models.feedback import Feedback
@@ -49,3 +49,14 @@ def submit_feedback():
 def mark_read(feedback_id: int):
     mark_feedback_read(feedback_id, current_user.id)
     return redirect(url_for("feedback.feedback_list"))
+
+
+
+@feedback_bp.route("/api/summary")
+@login_required
+def feedback_summary_api():
+    """Return inbox/sent feedback counts for the authenticated user."""
+    received = Feedback.query.filter_by(receiver_id=current_user.id).count()
+    unread = Feedback.query.filter_by(receiver_id=current_user.id, is_read=False).count()
+    sent = Feedback.query.filter_by(sender_id=current_user.id).count()
+    return jsonify({"received": received, "unread": unread, "sent": sent, "read": max(0, received - unread)})
