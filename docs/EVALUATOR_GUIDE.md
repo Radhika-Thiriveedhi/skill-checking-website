@@ -10,3 +10,5 @@
 - `GET /evaluations/api/summary` — Decision distribution (`approved`, `needs_improvement`, `rejected`) and reviewer average percentage.
 - `GET /evaluations/api/rubric-presets` — Active 100-point rubric presets per track.
 - `GET /assessments/<id>/api/stats` — Pass-rate diagnostics for authored assessments.
+
+- All telemetry additions verified with pytest regression tests.
