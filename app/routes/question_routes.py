@@ -19,8 +19,20 @@ from app.utils.route_helpers import extract_question_payload
 question_bp = Blueprint("questions", __name__, url_prefix="/assessments/<int:assessment_id>/questions")
 
 
+def _load_editable_assessment(assessment_id: int):
+    assessment = db.session.get(Assessment, assessment_id)
+    if not assessment:
+        abort(404)
+    if not can_edit_assessment(current_user, assessment):
+        abort(403)
+    return assessment
+
+
 def _load_editable_question(assessment_id: int, question_id: int):
-    assessment, question = _load_editable_question(assessment_id, question_id)
+    assessment = _load_editable_assessment(assessment_id)
+    question = AssessmentQuestion.query.filter_by(id=question_id, assessment_id=assessment.id).first()
+    if not question:
+        abort(404)
     return assessment, question
 
 
