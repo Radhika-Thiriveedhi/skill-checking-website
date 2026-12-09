@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "partials/_form_macros.html" import render_field, render_password_pair, render_user_identity_fields %}
 {% block title %}Candidate Registration · SkillProof{% endblock %}
 
 {% block content %}
@@ -13,43 +14,11 @@
         <form method="POST" novalidate>
           {{ form.hidden_tag() }}
           <div class="row g-3">
-            <div class="col-md-6">
-              {{ form.full_name.label(class="form-label") }}
-              {{ form.full_name(class="form-control") }}
-              {% for err in form.full_name.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
-            </div>
-            <div class="col-md-6">
-              {{ form.username.label(class="form-label") }}
-              {{ form.username(class="form-control") }}
-              {% for err in form.username.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
-            </div>
-            <div class="col-12">
-              {{ form.email.label(class="form-label") }}
-              {{ form.email(class="form-control") }}
-              {% for err in form.email.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
-            </div>
-            <div class="col-md-6">
-              {{ form.headline.label(class="form-label") }}
-              {{ form.headline(class="form-control", placeholder="e.g. Backend Python Developer") }}
-            </div>
-            <div class="col-md-6">
-              {{ form.location.label(class="form-label") }}
-              {{ form.location(class="form-control", placeholder="City, Country") }}
-            </div>
-            <div class="col-12">
-              {{ form.github_url.label(class="form-label") }}
-              {{ form.github_url(class="form-control", placeholder="https://github.com/username") }}
-            </div>
-            <div class="col-md-6">
-              {{ form.password.label(class="form-label") }}
-              {{ form.password(class="form-control") }}
-              {% for err in form.password.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
-            </div>
-            <div class="col-md-6">
-              {{ form.confirm_password.label(class="form-label") }}
-              {{ form.confirm_password(class="form-control") }}
-              {% for err in form.confirm_password.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
-            </div>
+            {{ render_user_identity_fields(form, "col-12") }}
+            {{ render_field(form.headline, "col-md-6", "e.g. Backend Python Developer") }}
+            {{ render_field(form.location, "col-md-6", "City, Country") }}
+            {{ render_field(form.github_url, "col-12", "https://github.com/username") }}
+            {{ render_password_pair(form.password, form.confirm_password) }}
           </div>
           <button type="submit" class="btn btn-primary w-100 mt-4">Create Candidate Account</button>
         </form>
