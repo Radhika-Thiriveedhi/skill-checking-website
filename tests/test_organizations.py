@@ -55,3 +55,14 @@ def test_org_edit_and_member_assignment(client, app):
         follow_redirects=True,
     )
     assert mem_res.status_code == 200 and b"Dev Kulkarni" in mem_res.data
+
+
+
+def test_super_admin_toggles_organization_verification(client, app):
+    from extensions import db
+
+    login_as(client, "admin@skillproof.io", "Admin@123")
+    before = db.session.get(Organization, 1).is_verified
+    client.post("/admin/organizations/1/verify", follow_redirects=True)
+    with app.app_context():
+        assert db.session.get(Organization, 1).is_verified is (not before)
