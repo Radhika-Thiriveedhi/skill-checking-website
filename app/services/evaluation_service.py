@@ -191,9 +191,15 @@ def get_decision_distribution() -> dict[str, int]:
 
 
 
+def _mean_rounded(values: list[float]) -> float:
+    """Compute 1-decimal arithmetic mean or 0.0 for empty sequences."""
+    return round(sum(values) / len(values), 1) if values else 0.0
+
+
 def get_evaluator_average_score(evaluator_id: int) -> float:
     """Compute average percentage score awarded by a given evaluator."""
     rows = Evaluation.query.filter_by(evaluator_id=evaluator_id).all()
     if not rows:
         return 0.0
-    return round(sum(float(ev.percentage or 0.0) for ev in rows) / len(rows), 1)
+    scores = [float(ev.percentage or 0.0) for ev in rows]
+    return _mean_rounded(scores)
