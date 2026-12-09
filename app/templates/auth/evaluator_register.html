@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "partials/_form_macros.html" import render_field, render_password_pair, render_user_identity_fields %}
 {% block title %}Evaluator Registration · SkillProof{% endblock %}
 
 {% block content %}
@@ -13,47 +14,12 @@
         <form method="POST" novalidate>
           {{ form.hidden_tag() }}
           <div class="row g-3">
-            <div class="col-md-6">
-              {{ form.full_name.label(class="form-label") }}
-              {{ form.full_name(class="form-control") }}
-              {% for err in form.full_name.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
-            </div>
-            <div class="col-md-6">
-              {{ form.username.label(class="form-label") }}
-              {{ form.username(class="form-control") }}
-              {% for err in form.username.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
-            </div>
-            <div class="col-md-6">
-              {{ form.email.label(class="form-label") }}
-              {{ form.email(class="form-control") }}
-              {% for err in form.email.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
-            </div>
-            <div class="col-md-6">
-              {{ form.organization_id.label(class="form-label") }}
-              {{ form.organization_id(class="form-select") }}
-            </div>
-            <div class="col-md-6">
-              {{ form.title.label(class="form-label") }}
-              {{ form.title(class="form-control", placeholder="e.g. Staff Backend Engineer") }}
-            </div>
-            <div class="col-md-6">
-              {{ form.specialty.label(class="form-label") }}
-              {{ form.specialty(class="form-control", placeholder="e.g. Python, SQL, Distributed Systems") }}
-            </div>
-            <div class="col-12">
-              {{ form.bio.label(class="form-label") }}
-              {{ form.bio(class="form-control", rows="3", placeholder="Share your evaluation approach...") }}
-            </div>
-            <div class="col-md-6">
-              {{ form.password.label(class="form-label") }}
-              {{ form.password(class="form-control") }}
-              {% for err in form.password.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
-            </div>
-            <div class="col-md-6">
-              {{ form.confirm_password.label(class="form-label") }}
-              {{ form.confirm_password(class="form-control") }}
-              {% for err in form.confirm_password.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
-            </div>
+            {{ render_user_identity_fields(form, "col-md-6") }}
+            {{ render_field(form.organization_id, "col-md-6", is_select=True) }}
+            {{ render_field(form.title, "col-md-6", "e.g. Staff Backend Engineer") }}
+            {{ render_field(form.specialty, "col-md-6", "e.g. Python, SQL, Distributed Systems") }}
+            {{ render_field(form.bio, "col-12", "Share your evaluation approach...", rows="3") }}
+            {{ render_password_pair(form.password, form.confirm_password) }}
           </div>
           <button type="submit" class="btn btn-terracotta w-100 mt-4">Register Evaluator Workspace</button>
         </form>
