@@ -1,26 +1,17 @@
 {% extends "base.html" %}
+{% from "partials/_form_macros.html" import render_skill_fields %}
 {% block title %}Edit {{ skill.name }} · SkillProof{% endblock %}
 {% block page_heading %}Edit Skill · {{ skill.name }}{% endblock %}
 
 {% block app_content %}
-<div class="row justify-content-center">
-  <div class="col-lg-7">
-    <div class="sp-card p-4">
-      <form method="POST">
-        {{ form.hidden_tag() }}
-        <div class="row g-3">
-          <div class="col-md-6">{{ form.category_id.label(class="form-label") }}{{ form.category_id(class="form-select") }}</div>
-          <div class="col-md-6">{{ form.name.label(class="form-label") }}{{ form.name(class="form-control") }}</div>
-          <div class="col-md-6">{{ form.difficulty_level.label(class="form-label") }}{{ form.difficulty_level(class="form-select") }}</div>
-          <div class="col-md-6">{{ form.passing_score_threshold.label(class="form-label") }}{{ form.passing_score_threshold(class="form-control") }}</div>
-          <div class="col-12">{{ form.description.label(class="form-label") }}{{ form.description(class="form-control", rows="3") }}</div>
-        </div>
-        <div class="mt-4 d-flex gap-2">
-          <button type="submit" class="btn btn-primary">Update Skill</button>
-          <a href="{{ url_for('skills.skill_details', skill_id=skill.id) }}" class="btn btn-warm">Cancel</a>
-        </div>
-      </form>
+<div class="row justify-content-center"><div class="col-lg-7"><div class="sp-card p-4">
+  <form method="POST">
+    {{ form.hidden_tag() }}
+    {{ render_skill_fields(form) }}
+    <div class="mt-4 d-flex gap-2">
+      <button type="submit" class="btn btn-primary">Update Skill</button>
+      <a href="{{ url_for('skills.skill_details', skill_id=skill.id) }}" class="btn btn-warm">Cancel</a>
     </div>
-  </div>
-</div>
+  </form>
+</div></div></div>
 {% endblock %}
