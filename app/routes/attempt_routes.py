@@ -172,3 +172,31 @@ def assessment_result(attempt_id: int):
         abort(403)
     answers_map = {a.question_id: a for a in attempt.answers}
     return render_template("attempts/assessment_result.html", attempt=attempt, answers_map=answers_map)
+
+
+
+@attempt_bp.route("/api/my-history")
+@login_required
+def my_attempt_history_api():
+    """Return assessment attempt history for the current candidate as JSON."""
+    attempts = (
+        AssessmentAttempt.query.filter_by(candidate_id=current_user.id)
+        .order_by(AssessmentAttempt.started_at.desc())
+        .all()
+    )
+    return jsonify(
+        {
+            "count": len(attempts),
+            "attempts": [
+                {
+                    "id": a.id,
+                    "assessment_id": a.assessment_id,
+                    "status": a.status,
+                    "percentage": round(float(a.percentage or 0.0), 1),
+                    "passed": bool(a.passed),
+                    "attempt_number": a.attempt_number,
+                }
+                for a in attempts
+            ],
+        }
+    )
