@@ -1,34 +1,10 @@
 {% extends "base.html" %}
+{% from "partials/_ui_macros.html" import render_stat_row %}
 {% block title %}Organization Dashboard · SkillProof{% endblock %}
 {% block page_heading %}Organization Console{% if organization %} · {{ organization.name }}{% endif %}{% endblock %}
 
 {% block app_content %}
-<div class="row g-3 mb-4">
-  <div class="col-6 col-lg-3">
-    <div class="sp-stat-tile">
-      <div class="small text-muted">Candidates</div>
-      <div class="sp-stat-value">{{ stats.candidates }}</div>
-    </div>
-  </div>
-  <div class="col-6 col-lg-3">
-    <div class="sp-stat-tile terracotta">
-      <div class="small text-muted">Evaluators</div>
-      <div class="sp-stat-value">{{ stats.evaluators }}</div>
-    </div>
-  </div>
-  <div class="col-6 col-lg-3">
-    <div class="sp-stat-tile ochre">
-      <div class="small text-muted">Assessments</div>
-      <div class="sp-stat-value">{{ stats.assessments }}</div>
-    </div>
-  </div>
-  <div class="col-6 col-lg-3">
-    <div class="sp-stat-tile plum">
-      <div class="small text-muted">Verified Skills</div>
-      <div class="sp-stat-value">{{ stats.verifications }}</div>
-    </div>
-  </div>
-</div>
+{{ render_stat_row([("Candidates", stats.candidates, ""), ("Evaluators", stats.evaluators, "terracotta"), ("Assessments", stats.assessments, "ochre"), ("Verified Skills", stats.verifications, "plum")]) }}
 
 <div class="row g-4">
   <div class="col-lg-6">

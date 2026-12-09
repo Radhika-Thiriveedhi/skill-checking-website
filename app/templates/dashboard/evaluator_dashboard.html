@@ -1,34 +1,10 @@
 {% extends "base.html" %}
+{% from "partials/_ui_macros.html" import render_stat_row %}
 {% block title %}Evaluator Dashboard · SkillProof{% endblock %}
 {% block page_heading %}Evaluator Workbench · {{ current_user.full_name }}{% endblock %}
 
 {% block app_content %}
-<div class="row g-3 mb-4">
-  <div class="col-6 col-lg-3">
-    <div class="sp-stat-tile terracotta">
-      <div class="small text-muted">Pending Submissions</div>
-      <div class="sp-stat-value">{{ stats.queue_count }}</div>
-    </div>
-  </div>
-  <div class="col-6 col-lg-3">
-    <div class="sp-stat-tile">
-      <div class="small text-muted">Active Assessments</div>
-      <div class="sp-stat-value">{{ stats.assessments_count }}</div>
-    </div>
-  </div>
-  <div class="col-6 col-lg-3">
-    <div class="sp-stat-tile ochre">
-      <div class="small text-muted">Reviews Completed</div>
-      <div class="sp-stat-value">{{ stats.evaluations_done }}</div>
-    </div>
-  </div>
-  <div class="col-6 col-lg-3">
-    <div class="sp-stat-tile plum">
-      <div class="small text-muted">Skills Verified</div>
-      <div class="sp-stat-value">{{ stats.verifications_issued }}</div>
-    </div>
-  </div>
-</div>
+{{ render_stat_row([("Pending Submissions", stats.queue_count, "terracotta"), ("Active Assessments", stats.assessments_count, ""), ("Reviews Completed", stats.evaluations_done, "ochre"), ("Skills Verified", stats.verifications_issued, "plum")]) }}
 
 <div class="row g-4">
   <div class="col-lg-7">
