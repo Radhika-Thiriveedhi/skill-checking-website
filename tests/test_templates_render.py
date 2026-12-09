@@ -12,3 +12,18 @@ def test_all_four_role_dashboards_render_without_jinja_errors(client):
     for email, pwd, heading in accounts:
         res = login_as(client, email, pwd)
         assert res.status_code == 200 and heading in res.data
+
+
+
+def test_macro_consolidated_forms_render_200(client):
+    login_as(client, "admin@skillproof.io", "Admin@123")
+    for route in (
+        "/assessments/create",
+        "/organizations/add",
+        "/skills/add",
+        "/assignments/assign",
+        "/feedback/submit",
+        "/profile/edit",
+        "/submissions/submit",
+    ):
+        assert client.get(route).status_code == 200
