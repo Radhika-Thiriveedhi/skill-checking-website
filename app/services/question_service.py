@@ -25,6 +25,33 @@ def _get_or_create_section(assessment: Assessment, section_title: str | None) ->
     return section
 
 
+def _sync_mcq_options(question: AssessmentQuestion, form_data: dict, replace: bool = False) -> None:
+    if question.question_type != "mcq":
+        return
+    if replace:
+        AssessmentOption.query.filter_by(question_id=question.id).delete()
+    correct_label = (form_data.get("correct_option") or "A").upper()
+    option_pairs = [
+        ("A", form_data.get("option_a", "")),
+        ("B", form_data.get("option_b", "")),
+        ("C", form_data.get("option_c", "")),
+        ("D", form_data.get("option_d", "")),
+    ]
+    order = 1
+    for label, text in option_pairs:
+        if text and text.strip():
+            db.session.add(
+                AssessmentOption(
+                    question_id=question.id,
+                    option_label=label,
+                    option_text=text.strip(),
+                    is_correct=(label == correct_label),
+                    order_index=order,
+                )
+            )
+            order += 1
+
+
 def add_question_to_assessment(assessment: Assessment, form_data: dict) -> AssessmentQuestion:
     """Create a question (and MCQ options if objective) attached to an assessment."""
     section = _get_or_create_section(assessment, form_data.get("section_title"))
@@ -46,26 +73,7 @@ def add_question_to_assessment(assessment: Assessment, form_data: dict) -> Asses
     db.session.add(question)
     db.session.flush()
 
-    if q_type == "mcq":
-        correct_label = (form_data.get("correct_option") or "A").upper()
-        option_pairs = [
-            ("A", form_data.get("option_a", "")),
-            ("B", form_data.get("option_b", "")),
-            ("C", form_data.get("option_c", "")),
-            ("D", form_data.get("option_d", "")),
-        ]
-        order = 1
-        for label, text in option_pairs:
-            if text and text.strip():
-                opt = AssessmentOption(
-                    question_id=question.id,
-                    option_label=label,
-                    option_text=text.strip(),
-                    is_correct=(label == correct_label),
-                    order_index=order,
-                )
-                db.session.add(opt)
-                order += 1
+    _sync_mcq_options(question, form_data, replace=False)
 
     db.session.flush()
     assessment.total_marks = sum(q.marks for q in assessment.questions) or assessment.total_marks
@@ -84,28 +92,7 @@ def update_question(question: AssessmentQuestion, form_data: dict) -> Assessment
     question.marks = int(form_data.get("marks") or question.marks)
     question.expected_keywords = (form_data.get("expected_keywords") or "").strip()
 
-    if question.question_type == "mcq":
-        AssessmentOption.query.filter_by(question_id=question.id).delete()
-        correct_label = (form_data.get("correct_option") or "A").upper()
-        option_pairs = [
-            ("A", form_data.get("option_a", "")),
-            ("B", form_data.get("option_b", "")),
-            ("C", form_data.get("option_c", "")),
-            ("D", form_data.get("option_d", "")),
-        ]
-        order = 1
-        for label, text in option_pairs:
-            if text and text.strip():
-                db.session.add(
-                    AssessmentOption(
-                        question_id=question.id,
-                        option_label=label,
-                        option_text=text.strip(),
-                        is_correct=(label == correct_label),
-                        order_index=order,
-                    )
-                )
-                order += 1
+    _sync_mcq_options(question, form_data, replace=True)
 
     db.session.flush()
     question.assessment.total_marks = sum(q.marks for q in question.assessment.questions)
