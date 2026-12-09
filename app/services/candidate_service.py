@@ -133,3 +133,12 @@ def compute_candidate_readiness_score(candidate_id: int) -> dict:
         "readiness_score": score,
         "tier": "Verified Ready" if score >= 60 else "In Progress",
     }
+
+
+
+def get_verified_skill_ratio(candidate_id: int) -> dict:
+    """Calculate verified vs claimed skills ratio for a candidate profile."""
+    claimed = CandidateSkill.query.filter_by(candidate_id=candidate_id).count()
+    verified = CandidateSkill.query.filter_by(candidate_id=candidate_id, is_verified=True).count()
+    ratio = round((verified / claimed) * 100.0, 1) if claimed else 0.0
+    return {"claimed": claimed, "verified": verified, "verification_ratio": ratio}
