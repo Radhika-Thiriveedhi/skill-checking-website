@@ -1,18 +1,6 @@
 {% extends "base.html" %}
-{% from "partials/_ui_macros.html" import render_centered_card %}
+{% from "partials/_ui_macros.html" import render_form_card %}
 {% from "partials/_form_macros.html" import render_organization_fields %}
 {% block title %}Add Organization · SkillProof{% endblock %}
 {% block page_heading %}Register Organization{% endblock %}
-
-{% block app_content %}
-{% call render_centered_card("col-lg-7", "p-4") %}
-  <form method="POST">
-    {{ form.hidden_tag() }}
-    {{ render_organization_fields(form) }}
-    <div class="mt-4 d-flex gap-2">
-      <button type="submit" class="btn btn-primary">Create Organization</button>
-      <a href="{{ url_for('organizations.organization_list') }}" class="btn btn-warm">Cancel</a>
-    </div>
-  </form>
-{% endcall %}
-{% endblock %}
+{% block app_content %}{{ render_form_card(form, render_organization_fields, "Create Organization", url_for('organizations.organization_list'), "col-lg-7", "p-4") }}{% endblock %}

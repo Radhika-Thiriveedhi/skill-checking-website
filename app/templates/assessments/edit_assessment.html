@@ -1,18 +1,6 @@
 {% extends "base.html" %}
-{% from "partials/_ui_macros.html" import render_centered_card %}
+{% from "partials/_ui_macros.html" import render_form_card %}
 {% from "partials/_form_macros.html" import render_assessment_fields %}
 {% block title %}Edit {{ assessment.title }} · SkillProof{% endblock %}
 {% block page_heading %}Edit Assessment{% endblock %}
-
-{% block app_content %}
-{% call render_centered_card("col-lg-8", "p-4 p-md-5") %}
-  <form method="POST">
-    {{ form.hidden_tag() }}
-    {{ render_assessment_fields(form) }}
-    <div class="mt-4 d-flex gap-2">
-      <button type="submit" class="btn btn-primary">Update Assessment</button>
-      <a href="{{ url_for('assessments.assessment_details', assessment_id=assessment.id) }}" class="btn btn-warm">Cancel</a>
-    </div>
-  </form>
-{% endcall %}
-{% endblock %}
+{% block app_content %}{{ render_form_card(form, render_assessment_fields, "Update Assessment", url_for('assessments.assessment_details', assessment_id=assessment.id)) }}{% endblock %}
