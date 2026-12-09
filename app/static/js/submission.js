@@ -8,11 +8,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const renderFiles = () => {
     if (!preview) return;
-    preview.innerHTML = "";
+    preview.replaceChildren();
     Array.from(fileInput.files || []).forEach((f) => {
       const chip = document.createElement("span");
       chip.className = "sp-file-chip me-2 mt-2";
-      chip.innerHTML = `<i class="bi bi-file-earmark-code"></i> ${f.name} (${Math.max(1, Math.round(f.size / 1024))} KB)`;
+      const icon = document.createElement("i");
+      icon.className = "bi bi-file-earmark-code me-1";
+      chip.appendChild(icon);
+      chip.appendChild(
+        document.createTextNode(`${f.name} (${Math.max(1, Math.round(f.size / 1024))} KB)`)
+      );
       preview.appendChild(chip);
     });
   };
