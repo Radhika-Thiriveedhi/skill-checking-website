@@ -123,3 +123,23 @@ def get_verification_tier_distribution() -> dict:
         tier: SkillVerification.query.filter_by(status="verified", verification_level=tier).count()
         for tier in VERIFICATION_LEVELS
     }
+
+
+
+def summarize_candidate_timeline(candidate_id: int) -> list[dict]:
+    """Return newest-first verification timeline items with skill and score metadata."""
+    rows = (
+        SkillVerification.query.filter_by(candidate_id=candidate_id)
+        .order_by(SkillVerification.verified_at.desc())
+        .all()
+    )
+    return [
+        {
+            "verification_code": row.verification_code,
+            "skill": row.skill.name if row.skill else "",
+            "level": row.verification_level,
+            "status": row.status,
+            "score": round(float(row.score_achieved or 0.0), 1),
+        }
+        for row in rows
+    ]
