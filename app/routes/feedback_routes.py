@@ -59,4 +59,4 @@ def feedback_summary_api():
     received = Feedback.query.filter_by(receiver_id=current_user.id).count()
     unread = Feedback.query.filter_by(receiver_id=current_user.id, is_read=False).count()
     sent = Feedback.query.filter_by(sender_id=current_user.id).count()
-    return jsonify({"received": received, "unread": unread, "sent": sent})
+    return jsonify({"received": received, "unread": unread, "sent": sent, "read": max(0, received - unread)})
