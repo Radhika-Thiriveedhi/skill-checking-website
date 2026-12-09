@@ -21,3 +21,12 @@ def test_seed_demo_data_populates_and_is_idempotent():
         assert User.query.count() == u0
         assert Organization.query.count() == o0
         assert Assessment.query.count() == a0
+
+
+
+def test_seeded_assessments_and_orgs_present(app):
+    from app.models import Assessment, Organization
+
+    with app.app_context():
+        assert Assessment.query.count() == 3
+        assert Organization.query.count() >= 2
