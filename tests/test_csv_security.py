@@ -20,3 +20,9 @@ def test_export_skill_analysis_csv_writes_sanitized_rows(app, tmp_path):
         rows = list(csv.reader(open(out_path, encoding="utf-8")))
         assert rows[0] == ["Skill", "Category", "Verified Candidates", "Average Score %"]
         assert len(rows) >= 2
+
+
+
+def test_sanitize_csv_cell_handles_tab_and_cr_prefixes():
+    assert sanitize_csv_cell("\t=cmd") == "'\t=cmd"
+    assert sanitize_csv_cell("\r+SUM(1,1)") == "'\r+SUM(1,1)"
