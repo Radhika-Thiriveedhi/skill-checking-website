@@ -194,6 +194,7 @@ def my_attempt_history_api():
                     "status": a.status,
                     "percentage": round(float(a.percentage or 0.0), 1),
                     "passed": bool(a.passed),
+                    "attempt_number": a.attempt_number,
                 }
                 for a in attempts
             ],
