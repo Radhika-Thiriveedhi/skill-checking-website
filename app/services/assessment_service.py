@@ -103,3 +103,15 @@ def get_assessment_completion_metrics() -> dict:
     total = Assessment.query.count()
     published = Assessment.query.filter_by(is_published=True).count()
     return {"total": total, "published": published, "draft": total - published}
+
+
+
+def validate_rubric_weights(criteria: list[dict]) -> tuple[bool, int]:
+    """Check that practical task rubric criteria have positive integer weights summing to 100."""
+    if not criteria:
+        return False, 0
+    weights = [int(item.get("max_marks", 0)) for item in criteria]
+    if any(w <= 0 for w in weights):
+        return False, sum(weights)
+    total = sum(weights)
+    return total == 100, total
