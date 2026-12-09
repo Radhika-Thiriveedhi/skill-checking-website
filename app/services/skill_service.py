@@ -86,4 +86,5 @@ def get_skill_pass_summary(skill_id: int) -> dict:
     if not verified_rows:
         return {"skill_id": skill_id, "verified_count": 0, "average_score": 0.0}
     avg = round(sum(float(v.score_achieved or 0.0) for v in verified_rows) / len(verified_rows), 1)
-    return {"skill_id": skill_id, "verified_count": len(verified_rows), "average_score": avg}
+    levels = sorted({v.verification_level for v in verified_rows if v.verification_level})
+    return {"skill_id": skill_id, "verified_count": len(verified_rows), "average_score": avg, "levels": levels}
