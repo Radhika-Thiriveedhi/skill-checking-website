@@ -135,4 +135,4 @@ def export_skill_csv():
     if current_user.role not in ("evaluator", "org_admin", "super_admin"):
         abort(403)
     csv_path = export_skill_analysis_csv(current_app.config["REPORT_FOLDER"])
-    return send_file(csv_path, as_attachment=True, download_name="skillproof_skill_analysis.csv")
+    return send_file(csv_path, mimetype="text/csv", as_attachment=True, download_name="skillproof_skill_analysis.csv")
