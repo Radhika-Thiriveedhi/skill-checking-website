@@ -99,3 +99,20 @@ def get_candidate_summary(candidate_id: int) -> dict:
         "avg_assessment_score": avg_score,
         "verified_count": len(verifications),
     }
+
+
+
+def get_verified_skill_holders(skill_id: int) -> list:
+    """Return active candidates holding a verified status for skill_id."""
+    return (
+        User.query.join(SkillVerification, SkillVerification.candidate_id == User.id)
+        .filter(
+            User.role == "candidate",
+            User.is_active.is_(True),
+            SkillVerification.skill_id == skill_id,
+            SkillVerification.status == "verified",
+        )
+        .distinct()
+        .order_by(User.full_name.asc())
+        .all()
+    )
