@@ -159,7 +159,7 @@ def rubric_presets_api():
 @evaluation_bp.route("/api/summary")
 @role_required(ROLE_EVALUATOR, ROLE_ORG_ADMIN, ROLE_SUPER_ADMIN)
 def evaluation_summary_api():
-    """Return decision breakdown and signed-in evaluator scoring average."""
+    """Return evaluator-scoped rubric decision totals and personal mean score."""
     dist = get_decision_distribution()
     return jsonify(
         {
