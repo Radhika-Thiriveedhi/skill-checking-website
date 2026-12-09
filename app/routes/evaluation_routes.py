@@ -147,4 +147,4 @@ def evaluation_history():
 @role_required(ROLE_EVALUATOR, ROLE_ORG_ADMIN, ROLE_SUPER_ADMIN)
 def rubric_presets_api():
     """Expose standardized skill rubric templates as JSON for evaluator tools."""
-    return jsonify({"count": len(RUBRIC_PRESETS), "presets": RUBRIC_PRESETS})
+    return jsonify({"count": len(RUBRIC_PRESETS), "domains": sorted(RUBRIC_PRESETS.keys()), "presets": RUBRIC_PRESETS})
