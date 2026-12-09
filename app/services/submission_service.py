@@ -10,6 +10,33 @@ from app.utils.constants import ALLOWED_SUBMISSION_EXTENSIONS
 from app.utils.file_handler import save_uploaded_file
 
 
+def _attach_submission_files(submission: ProjectSubmission, uploaded_files: list | None) -> str | None:
+    upload_dir = current_app.config["SUBMISSION_UPLOAD_FOLDER"]
+    for file_storage in uploaded_files or []:
+        if file_storage and getattr(file_storage, "filename", ""):
+            meta, err = save_uploaded_file(
+                file_storage,
+                upload_dir,
+                ALLOWED_SUBMISSION_EXTENSIONS,
+                prefix=f"sub{submission.id}",
+            )
+            if err:
+                db.session.rollback()
+                return err
+            if meta:
+                db.session.add(
+                    SubmissionFile(
+                        submission_id=submission.id,
+                        original_filename=meta["original_filename"],
+                        stored_filename=meta["stored_filename"],
+                        file_path=meta["file_path"],
+                        file_size=meta["file_size"],
+                        file_type=meta["file_type"],
+                    )
+                )
+    return None
+
+
 def create_project_submission(
     candidate_id: int,
     form_data: dict,
@@ -37,29 +64,9 @@ def create_project_submission(
     db.session.add(submission)
     db.session.flush()
 
-    upload_dir = current_app.config["SUBMISSION_UPLOAD_FOLDER"]
-    for file_storage in uploaded_files or []:
-        if file_storage and getattr(file_storage, "filename", ""):
-            meta, err = save_uploaded_file(
-                file_storage,
-                upload_dir,
-                ALLOWED_SUBMISSION_EXTENSIONS,
-                prefix=f"sub{submission.id}",
-            )
-            if err:
-                db.session.rollback()
-                return None, err
-            if meta:
-                db.session.add(
-                    SubmissionFile(
-                        submission_id=submission.id,
-                        original_filename=meta["original_filename"],
-                        stored_filename=meta["stored_filename"],
-                        file_path=meta["file_path"],
-                        file_size=meta["file_size"],
-                        file_type=meta["file_type"],
-                    )
-                )
+    err = _attach_submission_files(submission, uploaded_files)
+    if err:
+        return None, err
 
     if task.created_by and task.created_by != candidate_id:
         create_notification(
@@ -95,29 +102,9 @@ def update_project_submission(
     if submission.status == "needs_improvement":
         submission.status = "submitted"
 
-    upload_dir = current_app.config["SUBMISSION_UPLOAD_FOLDER"]
-    for file_storage in uploaded_files or []:
-        if file_storage and getattr(file_storage, "filename", ""):
-            meta, err = save_uploaded_file(
-                file_storage,
-                upload_dir,
-                ALLOWED_SUBMISSION_EXTENSIONS,
-                prefix=f"sub{submission.id}",
-            )
-            if err:
-                db.session.rollback()
-                return None, err
-            if meta:
-                db.session.add(
-                    SubmissionFile(
-                        submission_id=submission.id,
-                        original_filename=meta["original_filename"],
-                        stored_filename=meta["stored_filename"],
-                        file_path=meta["file_path"],
-                        file_size=meta["file_size"],
-                        file_type=meta["file_type"],
-                    )
-                )
+    err = _attach_submission_files(submission, uploaded_files)
+    if err:
+        return None, err
 
     log_activity(
         submission.candidate_id,

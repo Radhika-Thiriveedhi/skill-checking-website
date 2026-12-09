@@ -1,8 +1,8 @@
 """Assessment question and MCQ option builder form."""
 
-from flask_wtf import FlaskForm
 from wtforms import IntegerField, SelectField, StringField, SubmitField, TextAreaField
 from wtforms.validators import DataRequired, Length, NumberRange, Optional
+from flask_wtf import FlaskForm
 
 
 class QuestionForm(FlaskForm):
