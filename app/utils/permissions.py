@@ -61,3 +61,22 @@ def can_issue_verification(user) -> bool:
     if not user or not user.is_authenticated:
         return False
     return user.role in (ROLE_EVALUATOR, ROLE_ORG_ADMIN, ROLE_SUPER_ADMIN)
+
+
+
+def can_access_submission(user, submission) -> bool:
+    """Allow submission owner or reviewer/admin roles to view/download submission assets."""
+    if not user or not user.is_authenticated or not submission:
+        return False
+    if submission.candidate_id == user.id:
+        return True
+    return user.role in (ROLE_EVALUATOR, ROLE_ORG_ADMIN, ROLE_SUPER_ADMIN)
+
+
+def can_access_attempt(user, attempt) -> bool:
+    """Allow attempt owner or evaluator/admin roles to view attempt results."""
+    if not user or not user.is_authenticated or not attempt:
+        return False
+    if attempt.candidate_id == user.id:
+        return True
+    return user.role in (ROLE_EVALUATOR, ROLE_ORG_ADMIN, ROLE_SUPER_ADMIN)
