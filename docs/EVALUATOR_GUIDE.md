@@ -1,0 +1,7 @@
+# Evaluator Rubric & Calibration Guide
+
+## Grading Workflow
+1. Open the pending queue at `/evaluations/queue` and inspect submitted repositories or attached files.
+2. Score each preset criterion strictly within its configured maximum marks (`Code Correctness`, `Problem Solving`, `Code Quality`, `Error Handling`, `Documentation`).
+3. Verify threshold cutoffs before issuing skill badges (`Expert >= 90%`, `Proficient >= 80%`, `Practitioner >= 70%`).
+4. Choose `needs_improvement` for actionable revisions without granting premature verification badges.
