@@ -143,6 +143,21 @@ def build_organization_report(organization_id: int | None = None) -> dict:
     }
 
 
+def _create_report_canvas(pdf_path: str, banner_hex: str, title: str, subtitle: str):
+    w, h = A4
+    c = canvas.Canvas(pdf_path, pagesize=A4)
+    c.setFillColor(colors.HexColor("#FAF8F5"))
+    c.rect(0, 0, w, h, fill=1, stroke=0)
+    c.setFillColor(colors.HexColor(banner_hex))
+    c.rect(0, h - 88, w, 88, fill=1, stroke=0)
+    c.setFillColor(colors.HexColor("#FAF8F5"))
+    c.setFont("Helvetica-Bold", 18)
+    c.drawString(42, h - 42, title)
+    c.setFont("Helvetica", 11)
+    c.drawString(42, h - 64, subtitle)
+    return c, h
+
+
 def export_candidate_report_pdf(candidate_id: int) -> str:
     """Export a clean warm-toned PDF candidate performance report."""
     report = build_candidate_report(candidate_id)
@@ -151,18 +166,12 @@ def export_candidate_report_pdf(candidate_id: int) -> str:
     os.makedirs(export_dir, exist_ok=True)
     pdf_path = os.path.join(export_dir, f"candidate_{candidate.id}_report.pdf")
 
-    w, h = A4
-    c = canvas.Canvas(pdf_path, pagesize=A4)
-    c.setFillColor(colors.HexColor("#FAF8F5"))
-    c.rect(0, 0, w, h, fill=1, stroke=0)
-
-    c.setFillColor(colors.HexColor("#1B4D3E"))
-    c.rect(0, h - 88, w, 88, fill=1, stroke=0)
-    c.setFillColor(colors.HexColor("#FAF8F5"))
-    c.setFont("Helvetica-Bold", 18)
-    c.drawString(42, h - 42, "SkillProof · Candidate Performance Dossier")
-    c.setFont("Helvetica", 11)
-    c.drawString(42, h - 64, f"Candidate: {candidate.full_name} (@{candidate.username}) · Generated {format_date(utc_now())}")
+    c, h = _create_report_canvas(
+        pdf_path,
+        "#1B4D3E",
+        "SkillProof · Candidate Performance Dossier",
+        f"Candidate: {candidate.full_name} (@{candidate.username}) · Generated {format_date(utc_now())}",
+    )
 
     y = h - 125
     c.setFillColor(colors.HexColor("#1C1917"))
@@ -220,18 +229,12 @@ def export_assessment_report_pdf(assessment_id: int) -> str:
     os.makedirs(export_dir, exist_ok=True)
     pdf_path = os.path.join(export_dir, f"assessment_{assessment.id}_report.pdf")
 
-    w, h = A4
-    c = canvas.Canvas(pdf_path, pagesize=A4)
-    c.setFillColor(colors.HexColor("#FAF8F5"))
-    c.rect(0, 0, w, h, fill=1, stroke=0)
-
-    c.setFillColor(colors.HexColor("#C2593F"))
-    c.rect(0, h - 88, w, 88, fill=1, stroke=0)
-    c.setFillColor(colors.HexColor("#FAF8F5"))
-    c.setFont("Helvetica-Bold", 18)
-    c.drawString(42, h - 42, "SkillProof · Assessment Performance Report")
-    c.setFont("Helvetica", 11)
-    c.drawString(42, h - 64, f"Assessment: {assessment.title} · Skill: {assessment.skill.name}")
+    c, h = _create_report_canvas(
+        pdf_path,
+        "#C2593F",
+        "SkillProof · Assessment Performance Report",
+        f"Assessment: {assessment.title} · Skill: {assessment.skill.name}",
+    )
 
     y = h - 125
     c.setFillColor(colors.HexColor("#1C1917"))
