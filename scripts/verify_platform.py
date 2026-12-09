@@ -29,7 +29,8 @@ def run_smoke_verification() -> dict:
     client = app.test_client()
     assert client.get("/health").status_code == 200
     assert client.get("/api/overview").status_code == 200
-    assert client.get("/skills/api/catalog").status_code == 200
+    assert client.get("/skills/api/list").status_code == 200
+    assert client.get("/skills/api/categories").status_code == 200
     login_resp = client.post(
         "/auth/login",
         data={"email": "admin@skillproof.io", "password": "Admin@123"},
