@@ -30,3 +30,9 @@ def test_evaluator_publishes_practical_task_with_preset(client, app):
         task = PracticalTask.query.filter_by(title="Build Deterministic Rate Limiter").first()
         assert task is not None
         assert client.get(f"/tasks/{task.id}/instructions").status_code == 200
+
+
+def test_missing_task_returns_404(client):
+    login_as(client, "rohan.deshmukh@example.com", "Candidate@123")
+    assert client.get("/tasks/999999").status_code == 404
+    assert client.get("/tasks/999999/instructions").status_code == 404
