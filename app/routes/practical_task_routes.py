@@ -89,8 +89,8 @@ def task_catalog_api():
                     "title": t.title,
                     "difficulty": t.difficulty,
                     "skill": t.skill.name if t.skill else None,
-                    "estimated_hours": t.estimated_hours,
-                    "submission_type": t.submission_type,
+                    "deadline_days": t.deadline_days,
+                    "max_score": t.max_score,
                 }
                 for t in tasks
             ],
