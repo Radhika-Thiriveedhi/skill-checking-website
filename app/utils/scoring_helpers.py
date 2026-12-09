@@ -36,3 +36,21 @@ def grade_label(percentage: float) -> str:
     if percentage >= 55:
         return "Developing"
     return "Needs Practice"
+
+
+
+def passing_margin(score: float, passing_marks: float) -> dict:
+    """Return signed margin and pass boolean relative to passing threshold."""
+    delta = round(float(score) - float(passing_marks), 2)
+    return {"passed": delta >= 0.0, "margin": delta}
+
+
+def aggregate_rubric_totals(criteria_rows: list[dict]) -> dict:
+    """Compute awarded sum, max sum, and rounded percentage from rubric items."""
+    awarded = sum(float(item.get("awarded_marks", 0)) for item in criteria_rows)
+    max_total = sum(float(item.get("max_marks", 0)) for item in criteria_rows)
+    return {
+        "awarded": round(awarded, 2),
+        "max_total": round(max_total, 2),
+        "percentage": calculate_percentage(awarded, max_total),
+    }
