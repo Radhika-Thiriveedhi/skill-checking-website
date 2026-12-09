@@ -1,6 +1,6 @@
 """Super Admin & Org Admin governance routes for users, orgs, submissions, and logs."""
 
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user
 from extensions import db
 from app.models.activity_log import ActivityLog
@@ -106,3 +106,21 @@ def verifications():
 def activity_logs():
     logs = ActivityLog.query.order_by(ActivityLog.created_at.desc()).limit(150).all()
     return render_template("admin/activity_logs.html", logs=logs)
+
+
+
+@admin_bp.route("/api/overview")
+@role_required(ROLE_ORG_ADMIN, ROLE_SUPER_ADMIN)
+def api_admin_overview():
+    return jsonify(
+        {
+            "users": User.query.count(),
+            "organizations": Organization.query.count(),
+            "assessments": Assessment.query.count(),
+            "submissions": ProjectSubmission.query.count(),
+            "verified_skills": SkillVerification.query.filter_by(status="verified").count(),
+            "pending_submissions": ProjectSubmission.query.filter(
+                ProjectSubmission.status.in_(["submitted", "under_review"])
+            ).count(),
+        }
+    )
