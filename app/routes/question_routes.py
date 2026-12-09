@@ -14,8 +14,14 @@ from app.services.question_service import (
 from app.utils.constants import ROLE_EVALUATOR, ROLE_ORG_ADMIN, ROLE_SUPER_ADMIN
 from app.utils.decorators import role_required
 from app.utils.permissions import can_edit_assessment
+from app.utils.route_helpers import extract_question_payload
 
 question_bp = Blueprint("questions", __name__, url_prefix="/assessments/<int:assessment_id>/questions")
+
+
+def _load_editable_question(assessment_id: int, question_id: int):
+    assessment, question = _load_editable_question(assessment_id, question_id)
+    return assessment, question
 
 
 @question_bp.route("/")
@@ -38,23 +44,7 @@ def add_question(assessment_id: int):
 
     form = QuestionForm()
     if form.validate_on_submit():
-        add_question_to_assessment(
-            assessment,
-            {
-                "question_type": form.question_type.data,
-                "section_title": form.section_title.data,
-                "prompt": form.prompt.data,
-                "code_context": form.code_context.data,
-                "marks": form.marks.data,
-                "option_a": form.option_a.data,
-                "option_b": form.option_b.data,
-                "option_c": form.option_c.data,
-                "option_d": form.option_d.data,
-                "correct_option": form.correct_option.data,
-                "expected_keywords": form.expected_keywords.data,
-                "explanation": form.explanation.data,
-            },
-        )
+        add_question_to_assessment(assessment, extract_question_payload(form))
         flash("Question added to assessment.", "success")
         return redirect(url_for("questions.question_list", assessment_id=assessment.id))
     return render_template("assessments/add_question.html", form=form, assessment=assessment)
@@ -63,12 +53,7 @@ def add_question(assessment_id: int):
 @question_bp.route("/<int:question_id>/edit", methods=["GET", "POST"])
 @role_required(ROLE_EVALUATOR, ROLE_ORG_ADMIN, ROLE_SUPER_ADMIN)
 def edit_question(assessment_id: int, question_id: int):
-    assessment = db.session.get(Assessment, assessment_id)
-    question = db.session.get(AssessmentQuestion, question_id)
-    if not assessment or not question or question.assessment_id != assessment.id:
-        abort(404)
-    if not can_edit_assessment(current_user, assessment):
-        abort(403)
+    assessment, question = _load_editable_question(assessment_id, question_id)
 
     form = QuestionForm(obj=question)
     if not form.is_submitted():
@@ -82,23 +67,7 @@ def edit_question(assessment_id: int, question_id: int):
             form.correct_option.data = question.correct_option.option_label
 
     if form.validate_on_submit():
-        update_question(
-            question,
-            {
-                "question_type": form.question_type.data,
-                "section_title": form.section_title.data,
-                "prompt": form.prompt.data,
-                "code_context": form.code_context.data,
-                "marks": form.marks.data,
-                "option_a": form.option_a.data,
-                "option_b": form.option_b.data,
-                "option_c": form.option_c.data,
-                "option_d": form.option_d.data,
-                "correct_option": form.correct_option.data,
-                "expected_keywords": form.expected_keywords.data,
-                "explanation": form.explanation.data,
-            },
-        )
+        update_question(question, extract_question_payload(form))
         flash("Question updated.", "success")
         return redirect(url_for("questions.question_list", assessment_id=assessment.id))
     return render_template(

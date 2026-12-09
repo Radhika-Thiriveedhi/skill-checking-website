@@ -15,6 +15,7 @@ from app.services.organization_service import (
 from app.utils.constants import ROLE_ORG_ADMIN, ROLE_SUPER_ADMIN
 from app.utils.decorators import role_required
 from app.utils.permissions import can_manage_organization
+from app.utils.route_helpers import extract_organization_payload
 
 organization_bp = Blueprint("organizations", __name__, url_prefix="/organizations")
 
@@ -31,17 +32,7 @@ def organization_list():
 def add_organization():
     form = OrganizationForm()
     if form.validate_on_submit():
-        org = create_organization(
-            {
-                "name": form.name.data,
-                "industry": form.industry.data,
-                "location": form.location.data,
-                "website": form.website.data,
-                "contact_email": form.contact_email.data,
-                "description": form.description.data,
-            },
-            creator_id=current_user.id,
-        )
+        org = create_organization(extract_organization_payload(form), creator_id=current_user.id)
         flash(f"Organization '{org.name}' created.", "success")
         return redirect(url_for("organizations.organization_details", org_id=org.id))
     return render_template("organizations/add_organization.html", form=form)
@@ -74,18 +65,7 @@ def edit_organization(org_id: int):
 
     form = OrganizationForm(obj=org)
     if form.validate_on_submit():
-        update_organization(
-            org,
-            {
-                "name": form.name.data,
-                "industry": form.industry.data,
-                "location": form.location.data,
-                "website": form.website.data,
-                "contact_email": form.contact_email.data,
-                "description": form.description.data,
-            },
-            actor_id=current_user.id,
-        )
+        update_organization(org, extract_organization_payload(form), actor_id=current_user.id)
         flash("Organization updated.", "success")
         return redirect(url_for("organizations.organization_details", org_id=org.id))
     return render_template("organizations/edit_organization.html", form=form, organization=org)

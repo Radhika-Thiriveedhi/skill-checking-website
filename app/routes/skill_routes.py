@@ -15,6 +15,7 @@ from app.services.skill_service import (
 )
 from app.utils.constants import ROLE_CANDIDATE, ROLE_EVALUATOR, ROLE_ORG_ADMIN, ROLE_SUPER_ADMIN
 from app.utils.decorators import role_required
+from app.utils.route_helpers import extract_skill_payload
 
 skill_bp = Blueprint("skills", __name__, url_prefix="/skills")
 
@@ -43,16 +44,7 @@ def add_skill():
     form.category_id.choices = [(c.id, c.name) for c in categories]
 
     if form.validate_on_submit():
-        skill = create_skill(
-            {
-                "category_id": form.category_id.data,
-                "name": form.name.data,
-                "difficulty_level": form.difficulty_level.data,
-                "passing_score_threshold": form.passing_score_threshold.data,
-                "description": form.description.data,
-            },
-            actor_id=current_user.id,
-        )
+        skill = create_skill(extract_skill_payload(form), actor_id=current_user.id)
         flash(f"Skill '{skill.name}' added to catalog.", "success")
         return redirect(url_for("skills.skill_details", skill_id=skill.id))
     return render_template("skills/add_skill.html", form=form)
@@ -69,17 +61,7 @@ def edit_skill(skill_id: int):
     form.category_id.choices = [(c.id, c.name) for c in categories]
 
     if form.validate_on_submit():
-        update_skill(
-            skill,
-            {
-                "category_id": form.category_id.data,
-                "name": form.name.data,
-                "difficulty_level": form.difficulty_level.data,
-                "passing_score_threshold": form.passing_score_threshold.data,
-                "description": form.description.data,
-            },
-            actor_id=current_user.id,
-        )
+        update_skill(skill, extract_skill_payload(form), actor_id=current_user.id)
         flash("Skill updated.", "success")
         return redirect(url_for("skills.skill_details", skill_id=skill.id))
     return render_template("skills/edit_skill.html", form=form, skill=skill)

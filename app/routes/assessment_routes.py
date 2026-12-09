@@ -11,6 +11,7 @@ from app.services.assessment_service import create_assessment, update_assessment
 from app.utils.constants import ROLE_EVALUATOR, ROLE_ORG_ADMIN, ROLE_SUPER_ADMIN
 from app.utils.decorators import role_required
 from app.utils.permissions import can_edit_assessment
+from app.utils.route_helpers import extract_assessment_payload
 
 assessment_bp = Blueprint("assessments", __name__, url_prefix="/assessments")
 
@@ -48,22 +49,7 @@ def create():
     _populate_assessment_choices(form)
 
     if form.validate_on_submit():
-        assessment = create_assessment(
-            {
-                "title": form.title.data,
-                "skill_id": form.skill_id.data,
-                "organization_id": form.organization_id.data,
-                "difficulty": form.difficulty.data,
-                "duration_minutes": form.duration_minutes.data,
-                "total_marks": form.total_marks.data,
-                "passing_marks": form.passing_marks.data,
-                "description": form.description.data,
-                "instructions": form.instructions.data,
-                "is_published": form.is_published.data,
-                "allow_retake": form.allow_retake.data,
-            },
-            creator_id=current_user.id,
-        )
+        assessment = create_assessment(extract_assessment_payload(form), creator_id=current_user.id)
         flash(f"Assessment '{assessment.title}' created. Add questions next!", "success")
         return redirect(url_for("questions.question_list", assessment_id=assessment.id))
     return render_template("assessments/create_assessment.html", form=form)
@@ -98,23 +84,7 @@ def edit(assessment_id: int):
         form.organization_id.data = assessment.organization_id or 0
 
     if form.validate_on_submit():
-        update_assessment(
-            assessment,
-            {
-                "title": form.title.data,
-                "skill_id": form.skill_id.data,
-                "organization_id": form.organization_id.data,
-                "difficulty": form.difficulty.data,
-                "duration_minutes": form.duration_minutes.data,
-                "total_marks": form.total_marks.data,
-                "passing_marks": form.passing_marks.data,
-                "description": form.description.data,
-                "instructions": form.instructions.data,
-                "is_published": form.is_published.data,
-                "allow_retake": form.allow_retake.data,
-            },
-            actor_id=current_user.id,
-        )
+        update_assessment(assessment, extract_assessment_payload(form), actor_id=current_user.id)
         flash("Assessment updated.", "success")
         return redirect(url_for("assessments.assessment_details", assessment_id=assessment.id))
     return render_template("assessments/edit_assessment.html", form=form, assessment=assessment)
