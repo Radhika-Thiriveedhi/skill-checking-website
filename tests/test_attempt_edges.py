@@ -24,3 +24,18 @@ def test_assessment_resume_active_and_retake_guard(client, app):
 
     blocked = client.post(f"/attempts/start/{ass_id}", follow_redirects=True)
     assert b"Retakes are disabled" in blocked.data
+
+
+def test_save_answer_api_rejects_unauthorized_candidate_and_submitted_attempt(client, app):
+    login_as(client, "dev.kulkarni@example.com", "Candidate@123")
+    with app.app_context():
+        ass = Assessment.query.first()
+        from app.models import User
+
+        dev = User.query.filter_by(email="dev.kulkarni@example.com").first()
+        att = start_attempt(ass, dev.id)
+        att_id = att.id
+
+    assert client.post(f"/attempts/{att_id}/save-answer", json={}).status_code == 400
+    login_as(client, "ananya.iyer@example.com", "Candidate@123")
+    assert client.post(f"/attempts/{att_id}/save-answer", json={"question_id": 1}).status_code == 403
