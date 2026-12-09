@@ -57,11 +57,16 @@ def delete_uploaded_file(file_path: Optional[str]) -> bool:
 
 
 def resolve_safe_path(base_dir: str, relative_or_stored_path: str) -> Optional[str]:
-    """Ensure resolved path remains strictly inside base_dir."""
+    """Ensure resolved path remains strictly inside base_dir (rejects sibling-prefix & ..)."""
     if not relative_or_stored_path:
         return None
-    abs_base = os.path.abspath(base_dir)
-    abs_target = os.path.abspath(relative_or_stored_path)
-    if abs_target.startswith(abs_base) and os.path.isfile(abs_target):
-        return abs_target
-    return None
+    real_base = os.path.realpath(base_dir)
+    candidate = (
+        relative_or_stored_path
+        if os.path.isabs(relative_or_stored_path)
+        else os.path.join(real_base, relative_or_stored_path)
+    )
+    real_target = os.path.realpath(candidate)
+    if not real_target.startswith(real_base + os.sep):
+        return None
+    return real_target if os.path.isfile(real_target) else None
