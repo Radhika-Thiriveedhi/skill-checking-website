@@ -34,3 +34,14 @@ document.addEventListener("DOMContentLoaded", () => {
   scoreInputs.forEach((inp) => inp.addEventListener("input", recalculate));
   recalculate();
 });
+
+
+/* Clamp numeric rubric inputs cleanly on blur */
+document.addEventListener("blur", (event) => {
+  const target = event.target;
+  if (!target || !target.classList || !target.classList.contains("rubric-score-input")) return;
+  const maxVal = parseFloat(target.getAttribute("max") || "100");
+  const val = parseFloat(target.value || "0");
+  if (Number.isNaN(val) || val < 0) target.value = "0";
+  else if (!Number.isNaN(maxVal) && val > maxVal) target.value = String(maxVal);
+}, true);
