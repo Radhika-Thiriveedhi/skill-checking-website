@@ -35,3 +35,12 @@ def test_candidates_directory_json_api_rbac(client):
     res = client.get("/candidates/api/list?verified_only=1")
     assert res.status_code == 200
     assert res.get_json()["count"] >= 1
+
+
+def test_organizations_list_and_stats_json_api(client):
+    login_as(client, "meera.nair@kaverisystems.in", "OrgAdmin@123")
+    res = client.get("/organizations/api/list")
+    assert res.status_code == 200 and res.get_json()["count"] >= 2
+    st = client.get("/organizations/1/api/stats")
+    assert st.status_code == 200 and "stats" in st.get_json()
+    assert client.get("/organizations/99999/api/stats").status_code == 404
