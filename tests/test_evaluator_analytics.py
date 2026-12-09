@@ -47,3 +47,16 @@ def test_evaluator_telemetry_accessible_to_super_admin(client):
     login_as(client, "admin@skillproof.io", "Admin@123")
     res = client.get("/evaluations/api/summary")
     assert res.status_code == 200 and "my_average_percentage" in res.get_json()
+
+
+
+def test_assessment_stats_api_metrics_and_404(client, app):
+    login_as(client, "arjun.menon@kaverisystems.in", "Evaluator@123")
+    with app.app_context():
+        ass_id = Assessment.query.first().id
+
+    ok = client.get(f"/assessments/{ass_id}/api/stats")
+    assert ok.status_code == 200
+    data = ok.get_json()
+    assert data["assessment_id"] == ass_id and data["question_count"] >= 1
+    assert client.get("/assessments/999999/api/stats").status_code == 404
