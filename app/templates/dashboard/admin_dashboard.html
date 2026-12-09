@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "partials/_ui_macros.html" import render_stat_row %}
+{% from "partials/_ui_macros.html" import render_panel_card, render_stat_row %}
 {% block title %}Super Admin Dashboard · SkillProof{% endblock %}
 {% block page_heading %}Super Admin Governance{% endblock %}
 
@@ -7,12 +7,7 @@
 {{ render_stat_row([("Users", stats.users, ""), ("Organizations", stats.organizations, "terracotta"), ("Assessments", stats.assessments, "ochre"), ("Submissions", stats.submissions, "plum"), ("Verifications", stats.verifications, ""), ("Certificates", stats.certificates, "terracotta")], "col-6 col-lg-2") }}
 
 <div class="row g-4">
-  <div class="col-lg-6">
-    <div class="sp-card p-4 h-100">
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="h5 mb-0">Registered Organizations</h2>
-        <a href="{{ url_for('organizations.add_organization') }}" class="btn btn-sm btn-primary">Add Org</a>
-      </div>
+  {% call render_panel_card("Registered Organizations", url_for("organizations.add_organization"), "Add Org", "btn-primary") %}
       <div class="d-grid gap-2">
         {% for org in organizations %}
         <a href="{{ url_for('organizations.organization_details', org_id=org.id) }}" class="border rounded p-3 text-decoration-none d-flex justify-content-between align-items-center">
@@ -24,14 +19,8 @@
         </a>
         {% endfor %}
       </div>
-    </div>
-  </div>
-  <div class="col-lg-6">
-    <div class="sp-card p-4 h-100">
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="h5 mb-0">System Audit Trail</h2>
-        <a href="{{ url_for('admin.activity_logs') }}" class="btn btn-sm btn-warm">Full Logs</a>
-      </div>
+  {% endcall %}
+  {% call render_panel_card("System Audit Trail", url_for("admin.activity_logs"), "Full Logs") %}
       <div class="d-grid gap-2">
         {% for log in recent_logs %}
         <div class="border-bottom pb-2">
@@ -43,7 +32,6 @@
         </div>
         {% endfor %}
       </div>
-    </div>
-  </div>
+  {% endcall %}
 </div>
 {% endblock %}
