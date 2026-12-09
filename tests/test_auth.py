@@ -126,3 +126,36 @@ def test_duplicate_registration_and_deactivated_login_blocked(client, app):
 
     blocked = login_as(client, "ananya.iyer@example.com", "Candidate@123")
     assert b"deactivated" in blocked.data
+
+
+
+def test_password_reset_token_workflow_and_evaluator_signup(client, app):
+    with app.app_context():
+        from app.utils.token_generator import generate_reset_token
+
+        tok = generate_reset_token("dev.kulkarni@example.com")
+
+    reset_res = client.post(
+        f"/auth/reset-password/{tok}",
+        data={"password": "NewPass@2026", "confirm_password": "NewPass@2026"},
+        follow_redirects=True,
+    )
+    assert reset_res.status_code == 200 and b"Password updated" in reset_res.data
+    assert b"Dev Kulkarni" in login_as(client, "dev.kulkarni@example.com", "NewPass@2026").data
+    client.get("/auth/logout", follow_redirects=True)
+
+    eval_res = client.post(
+        "/auth/register/evaluator",
+        data={
+            "full_name": "Kavya Nair",
+            "username": "kavya_eval",
+            "email": "kavya.eval@example.com",
+            "title": "Principal QA Architect",
+            "specialty": "Testing & Reliability",
+            "organization_id": 0,
+            "password": "Password@123",
+            "confirm_password": "Password@123",
+        },
+        follow_redirects=True,
+    )
+    assert eval_res.status_code == 200 and b"Evaluator workspace ready" in eval_res.data
