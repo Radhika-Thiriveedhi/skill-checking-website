@@ -127,7 +127,7 @@ def get_verification_tier_distribution() -> dict:
 
 
 def summarize_candidate_timeline(candidate_id: int) -> list[dict]:
-    """Return chronological verification events formatted for candidate timelines."""
+    """Return newest-first verification timeline items with skill and score metadata."""
     rows = (
         SkillVerification.query.filter_by(candidate_id=candidate_id)
         .order_by(SkillVerification.verified_at.desc())
