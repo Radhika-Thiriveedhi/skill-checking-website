@@ -44,3 +44,10 @@ def test_organizations_list_and_stats_json_api(client):
     st = client.get("/organizations/1/api/stats")
     assert st.status_code == 200 and "stats" in st.get_json()
     assert client.get("/organizations/99999/api/stats").status_code == 404
+
+
+def test_public_certificate_verification_json_api(client):
+    ok = client.get("/certificates/api/verify/SP-2026-PYT-7K9M")
+    assert ok.status_code == 200 and ok.get_json()["valid"] is True
+    missing = client.get("/certificates/api/verify/SP-2026-NOPE-0000")
+    assert missing.status_code == 404 and missing.get_json()["valid"] is False

@@ -1,7 +1,7 @@
 """Certificate listing, display, PDF export download, and public verification routes."""
 
 import os
-from flask import Blueprint, abort, flash, render_template, request, send_file
+from flask import Blueprint, abort, flash, jsonify, render_template, request, send_file
 from flask_login import current_user, login_required
 from extensions import db
 from app.models.certificate import Certificate
@@ -58,4 +58,22 @@ def verify_certificate(code: str | None = None):
         certificate=certificate,
         lookup_code=lookup_code,
         searched=searched,
+    )
+
+
+
+@certificate_bp.route("/api/verify/<string:code>")
+def api_verify_certificate(code: str):
+    cert = verify_certificate_by_code(code)
+    if not cert:
+        return jsonify({"valid": False, "error": "Certificate code not found"}), 404
+    return jsonify(
+        {
+            "valid": bool(cert.is_valid),
+            "code": cert.certificate_code,
+            "level": cert.level,
+            "score": cert.score,
+            "skill": cert.skill.name if cert.skill else "",
+            "candidate": cert.candidate.full_name if cert.candidate else "",
+        }
     )
