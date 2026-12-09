@@ -90,4 +90,5 @@ def my_readiness_api():
     """Return portfolio readiness index and verified-skill ratio for the signed-in user."""
     readiness = compute_candidate_readiness_score(current_user.id)
     readiness["skill_coverage"] = get_verified_skill_ratio(current_user.id)
+    readiness["role"] = current_user.role
     return jsonify(readiness)
