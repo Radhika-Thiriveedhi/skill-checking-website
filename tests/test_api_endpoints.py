@@ -17,3 +17,12 @@ def test_skills_and_categories_json_apis(client):
     cats = client.get("/skills/api/categories")
     assert cats.status_code == 200
     assert cats.get_json()["count"] >= 2
+
+
+def test_assessments_list_json_api(client):
+    login_as(client, "rohan.deshmukh@example.com", "Candidate@123")
+    res = client.get("/assessments/api/list")
+    assert res.status_code == 200
+    data = res.get_json()
+    assert data["count"] >= 1
+    assert all(a["is_published"] for a in data["assessments"])

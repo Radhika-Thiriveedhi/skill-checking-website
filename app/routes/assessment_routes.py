@@ -1,6 +1,6 @@
 """Assessment listing, creation, editing, and preview routes."""
 
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 from extensions import db
 from app.forms.assessment_forms import AssessmentForm
@@ -112,3 +112,29 @@ def toggle_publish(assessment_id: int):
     state = "published" if assessment.is_published else "moved to draft"
     flash(f"Assessment {state}.", "info")
     return redirect(url_for("assessments.assessment_details", assessment_id=assessment.id))
+
+
+
+@assessment_bp.route("/api/list")
+@login_required
+def api_assessment_list():
+    query = Assessment.query
+    if current_user.role == "candidate":
+        query = query.filter_by(is_published=True)
+    items = query.order_by(Assessment.created_at.desc()).all()
+    return jsonify(
+        {
+            "count": len(items),
+            "assessments": [
+                {
+                    "id": a.id,
+                    "title": a.title,
+                    "slug": a.slug,
+                    "difficulty": a.difficulty,
+                    "duration_minutes": a.duration_minutes,
+                    "is_published": a.is_published,
+                }
+                for a in items
+            ],
+        }
+    )
