@@ -103,3 +103,14 @@ def test_dashboard_and_rubric_presets_api(client):
     login_as(client, "arjun.menon@kaverisystems.in", "Evaluator@123")
     presets = client.get("/evaluations/api/rubric-presets")
     assert presets.status_code == 200 and "python" in presets.get_json()["domains"]
+
+
+
+def test_csv_export_endpoint_permissions_and_download(client):
+    login_as(client, "rohan.deshmukh@example.com", "Candidate@123")
+    assert client.get("/reports/export/skill-analysis.csv").status_code == 403
+
+    login_as(client, "arjun.menon@kaverisystems.in", "Evaluator@123")
+    csv_res = client.get("/reports/export/skill-analysis.csv")
+    assert csv_res.status_code == 200
+    assert b"Skill,Category,Verified Candidates,Average Score %" in csv_res.data
