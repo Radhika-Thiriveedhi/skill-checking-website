@@ -1,28 +1,10 @@
 {% extends "base.html" %}
+{% from "partials/_ui_macros.html" import render_stat_row %}
 {% block title %}Super Admin Dashboard · SkillProof{% endblock %}
 {% block page_heading %}Super Admin Governance{% endblock %}
 
 {% block app_content %}
-<div class="row g-3 mb-4">
-  <div class="col-6 col-lg-2">
-    <div class="sp-stat-tile"><div class="small text-muted">Users</div><div class="sp-stat-value">{{ stats.users }}</div></div>
-  </div>
-  <div class="col-6 col-lg-2">
-    <div class="sp-stat-tile terracotta"><div class="small text-muted">Organizations</div><div class="sp-stat-value">{{ stats.organizations }}</div></div>
-  </div>
-  <div class="col-6 col-lg-2">
-    <div class="sp-stat-tile ochre"><div class="small text-muted">Assessments</div><div class="sp-stat-value">{{ stats.assessments }}</div></div>
-  </div>
-  <div class="col-6 col-lg-2">
-    <div class="sp-stat-tile plum"><div class="small text-muted">Submissions</div><div class="sp-stat-value">{{ stats.submissions }}</div></div>
-  </div>
-  <div class="col-6 col-lg-2">
-    <div class="sp-stat-tile"><div class="small text-muted">Verifications</div><div class="sp-stat-value">{{ stats.verifications }}</div></div>
-  </div>
-  <div class="col-6 col-lg-2">
-    <div class="sp-stat-tile terracotta"><div class="small text-muted">Certificates</div><div class="sp-stat-value">{{ stats.certificates }}</div></div>
-  </div>
-</div>
+{{ render_stat_row([("Users", stats.users, ""), ("Organizations", stats.organizations, "terracotta"), ("Assessments", stats.assessments, "ochre"), ("Submissions", stats.submissions, "plum"), ("Verifications", stats.verifications, ""), ("Certificates", stats.certificates, "terracotta")], "col-6 col-lg-2") }}
 
 <div class="row g-4">
   <div class="col-lg-6">

@@ -1,34 +1,10 @@
 {% extends "base.html" %}
+{% from "partials/_ui_macros.html" import render_stat_row, render_verified_seal %}
 {% block title %}Candidate Dashboard · SkillProof{% endblock %}
 {% block page_heading %}Candidate Workspace · {{ current_user.full_name }}{% endblock %}
 
 {% block app_content %}
-<div class="row g-3 mb-4">
-  <div class="col-6 col-lg-3">
-    <div class="sp-stat-tile">
-      <div class="small text-muted">Verified Skills</div>
-      <div class="sp-stat-value">{{ summary.verified_count }}</div>
-    </div>
-  </div>
-  <div class="col-6 col-lg-3">
-    <div class="sp-stat-tile terracotta">
-      <div class="small text-muted">Avg Assessment</div>
-      <div class="sp-stat-value">{{ summary.avg_assessment_score }}%</div>
-    </div>
-  </div>
-  <div class="col-6 col-lg-3">
-    <div class="sp-stat-tile ochre">
-      <div class="small text-muted">Submissions</div>
-      <div class="sp-stat-value">{{ summary.submissions|length }}</div>
-    </div>
-  </div>
-  <div class="col-6 col-lg-3">
-    <div class="sp-stat-tile plum">
-      <div class="small text-muted">Certificates</div>
-      <div class="sp-stat-value">{{ summary.certificates|length }}</div>
-    </div>
-  </div>
-</div>
+{{ render_stat_row([("Verified Skills", summary.verified_count, ""), ("Avg Assessment", summary.avg_assessment_score|string ~ "%", "terracotta"), ("Submissions", summary.submissions|length, "ochre"), ("Certificates", summary.certificates|length, "plum")]) }}
 
 <div class="row g-4">
   <div class="col-lg-7">
@@ -96,13 +72,7 @@
       {% if summary.verifications %}
         <div class="d-grid gap-2">
           {% for v in summary.verifications %}
-          <div class="sp-verified-seal d-flex justify-content-between align-items-center">
-            <div>
-              <div class="fw-bold">{{ v.badge_title }}</div>
-              <div class="small font-mono text-muted">{{ v.verification_code }}</div>
-            </div>
-            <span class="sp-badge sp-badge-pine">{{ v.score_achieved|round(1) }}%</span>
-          </div>
+          {{ render_verified_seal(v) }}
           {% endfor %}
         </div>
       {% else %}
