@@ -137,7 +137,7 @@ def compute_candidate_readiness_score(candidate_id: int) -> dict:
 
 
 def get_verified_skill_ratio(candidate_id: int) -> dict:
-    """Calculate verified vs claimed skills ratio for a candidate profile."""
+    """Return claimed skill count, verified count, and verification percentage for a candidate."""
     claimed = CandidateSkill.query.filter_by(candidate_id=candidate_id).count()
     verified = CandidateSkill.query.filter_by(candidate_id=candidate_id, is_verified=True).count()
     ratio = round((verified / claimed) * 100.0, 1) if claimed else 0.0
