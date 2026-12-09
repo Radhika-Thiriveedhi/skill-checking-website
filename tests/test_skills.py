@@ -80,3 +80,8 @@ def test_evaluator_edits_skill_and_candidate_removes_declared_skill(client, app)
     rem = client.post(f"/skills/candidate/{cs_id}/remove", follow_redirects=True)
     assert rem.status_code == 200
     assert client.get(f"/skills/?category={cat_id}").status_code == 200
+
+
+
+def test_missing_skill_returns_404(client):
+    assert client.get("/skills/999999").status_code == 404
