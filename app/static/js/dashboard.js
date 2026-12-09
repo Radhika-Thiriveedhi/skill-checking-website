@@ -15,3 +15,12 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 });
+
+document.addEventListener("DOMContentLoaded", () => {
+  const alerts = document.querySelectorAll(".alert[data-auto-dismiss='true']");
+  alerts.forEach((el) => {
+    window.setTimeout(() => {
+      el.classList.remove("show");
+    }, 5500);
+  });
+});

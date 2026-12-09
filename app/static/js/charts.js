@@ -1,3 +1,11 @@
+function safeParseJson(raw, fallback) {
+  try {
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (err) {
+    return fallback;
+  }
+}
+
 /* Chart.js Visualizations — Warm Terracotta, Pine, Ochre, Plum (Zero Blue) */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -9,7 +17,7 @@ document.addEventListener("DOMContentLoaded", () => {
   Chart.defaults.color = "#44403C";
 
   if (skillChartCanvas) {
-    const labels = JSON.parse(skillChartCanvas.getAttribute("data-labels") || "[]");
+    const labels = safeParseJson(skillChartCanvas.getAttribute("data-labels"), []);
     const scores = JSON.parse(skillChartCanvas.getAttribute("data-scores") || "[]");
     new Chart(skillChartCanvas, {
       type: "bar",
