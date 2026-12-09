@@ -56,7 +56,7 @@ def mark_read(feedback_id: int):
 @login_required
 def feedback_summary_api():
     """Return inbox/sent feedback counts for the authenticated user."""
-    received = Feedback.query.filter_by(receiver_id=current_user.id).count()
-    unread = Feedback.query.filter_by(receiver_id=current_user.id, is_read=False).count()
+    received = Feedback.query.filter_by(recipient_id=current_user.id).count()
+    unread = Feedback.query.filter_by(recipient_id=current_user.id, is_read=False).count()
     sent = Feedback.query.filter_by(sender_id=current_user.id).count()
     return jsonify({"received": received, "unread": unread, "sent": sent, "read": max(0, received - unread)})

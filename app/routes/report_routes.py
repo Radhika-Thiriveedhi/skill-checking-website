@@ -134,5 +134,6 @@ def export_skill_csv():
     """Download formula-sanitized skill verification analytics as CSV."""
     if current_user.role not in ("evaluator", "org_admin", "super_admin"):
         abort(403)
-    csv_path = export_skill_analysis_csv(current_app.config["REPORT_FOLDER"])
+    export_dir = current_app.config.get("REPORT_FOLDER") or current_app.config["UPLOAD_FOLDER"]
+    csv_path = export_skill_analysis_csv(export_dir)
     return send_file(csv_path, mimetype="text/csv", as_attachment=True, download_name="skillproof_skill_analysis.csv")
