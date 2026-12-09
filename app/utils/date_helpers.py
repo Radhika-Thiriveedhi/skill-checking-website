@@ -78,7 +78,7 @@ def minutes_remaining(expires_at: Optional[datetime], now: Optional[datetime] = 
 
 
 def format_iso_utc(dt: Optional[datetime]) -> str:
-    """Serialize a timestamp into compact UTC ISO-8601 format for JSON diagnostics."""
+    """Format an optional UTC datetime as a Z-suffixed ISO-8601 timestamp string."""
     if not dt:
         return ""
     return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
