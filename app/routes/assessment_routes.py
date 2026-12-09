@@ -160,5 +160,6 @@ def assessment_stats_api(assessment_id: int):
             "completed": len(completed),
             "passed": len(passed),
             "pass_rate": pass_rate,
+            "question_count": assessment.question_count,
         }
     )
