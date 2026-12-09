@@ -1,11 +1,10 @@
 {% extends "base.html" %}
+{% from "partials/_ui_macros.html" import render_centered_card %}
 {% block title %}Submit Practical Project · SkillProof{% endblock %}
 {% block page_heading %}Submit Practical Project Evidence{% endblock %}
 
 {% block app_content %}
-<div class="row justify-content-center">
-  <div class="col-lg-8">
-    <div class="sp-card p-4 p-md-5">
+{% call render_centered_card("col-lg-8", "p-4 p-md-5") %}
       <form method="POST" enctype="multipart/form-data">
         {{ form.hidden_tag() }}
         <div class="row g-3">
@@ -30,9 +29,7 @@
           <a href="{{ url_for('submissions.submission_list') }}" class="btn btn-warm">Cancel</a>
         </div>
       </form>
-    </div>
-  </div>
-</div>
+{% endcall %}
 {% endblock %}
 
 {% block extra_js %}

@@ -1,11 +1,10 @@
 {% extends "base.html" %}
+{% from "partials/_ui_macros.html" import render_centered_card %}
 {% block title %}Assign Assessment · SkillProof{% endblock %}
 {% block page_heading %}Assign Assessment to Candidate{% endblock %}
 
 {% block app_content %}
-<div class="row justify-content-center">
-  <div class="col-lg-7">
-    <div class="sp-card p-4">
+{% call render_centered_card("col-lg-7", "p-4") %}
       <form method="POST">
         {{ form.hidden_tag() }}
         <div class="row g-3">
@@ -21,7 +20,5 @@
           <a href="{{ url_for('assignments.assignment_list') }}" class="btn btn-warm">Cancel</a>
         </div>
       </form>
-    </div>
-  </div>
-</div>
+{% endcall %}
 {% endblock %}
