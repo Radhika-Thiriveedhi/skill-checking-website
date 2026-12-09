@@ -1,6 +1,6 @@
 """Practical real-world task catalog and creation routes."""
 
-from flask import Blueprint, abort, flash, redirect, render_template, url_for
+from flask import Blueprint, abort, flash, jsonify, redirect, render_template, url_for
 from flask_login import current_user, login_required
 from extensions import db
 from app.forms.assessment_forms import PracticalTaskForm
@@ -72,3 +72,27 @@ def task_instructions(task_id: int):
     if not task:
         abort(404)
     return render_template("practical_tasks/task_instructions.html", task=task)
+
+
+
+@task_bp.route("/api/catalog")
+@login_required
+def task_catalog_api():
+    """Return active practical challenge tasks for API consumers."""
+    tasks = PracticalTask.query.filter_by(is_active=True).order_by(PracticalTask.title.asc()).all()
+    return jsonify(
+        {
+            "count": len(tasks),
+            "tasks": [
+                {
+                    "id": t.id,
+                    "title": t.title,
+                    "difficulty": t.difficulty,
+                    "skill": t.skill.name if t.skill else None,
+                    "estimated_hours": t.estimated_hours,
+                    "submission_type": t.submission_type,
+                }
+                for t in tasks
+            ],
+        }
+    )
