@@ -52,7 +52,8 @@ def client(app):
 
 
 def login_as(client, email: str, password: str):
-    """Authenticate test client via /auth/login."""
+    """Ensure clean session before authenticating test client via /auth/login."""
+    client.get("/auth/logout", follow_redirects=False)
     return client.post(
         "/auth/login",
         data={"email": email, "password": password, "remember_me": False},
