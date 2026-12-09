@@ -27,3 +27,23 @@ def test_skill_pass_summary_handles_populated_and_missing_skill(app):
 
         missing = get_skill_pass_summary(999999)
         assert missing == {"skill_id": 999999, "verified_count": 0, "average_score": 0.0}
+
+
+
+def test_evaluator_summary_api_rbac_and_payload(client):
+    login_as(client, "rohan.deshmukh@example.com", "Candidate@123")
+    assert client.get("/evaluations/api/summary").status_code == 403
+
+    login_as(client, "arjun.menon@kaverisystems.in", "Evaluator@123")
+    res = client.get("/evaluations/api/summary")
+    assert res.status_code == 200
+    payload = res.get_json()
+    assert payload["total"] >= 1
+    assert "approved" in payload["decisions"]
+
+
+
+def test_evaluator_telemetry_accessible_to_super_admin(client):
+    login_as(client, "admin@skillproof.io", "Admin@123")
+    res = client.get("/evaluations/api/summary")
+    assert res.status_code == 200 and "my_average_percentage" in res.get_json()
