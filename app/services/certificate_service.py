@@ -174,6 +174,6 @@ def list_certificates_by_status(is_valid: bool = True, limit: int = 50) -> list[
 
 
 
-def count_valid_certificates_for_skill(skill_name: str) -> int:
-    """Count active unrevoked certificates matching a skill title."""
-    return Certificate.query.filter_by(skill_name=skill_name, is_valid=True).count()
+def count_valid_certificates_for_skill(skill_id: int) -> int:
+    """Count active unrevoked certificates issued for a skill ID."""
+    return Certificate.query.filter_by(skill_id=skill_id, is_valid=True).count()
