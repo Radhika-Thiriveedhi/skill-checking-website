@@ -1,6 +1,6 @@
 """Public landing, about, and contact routes."""
 
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import Blueprint, flash, jsonify, redirect, render_template, request, url_for
 from app.models.assessment import Assessment
 from app.models.organization import Organization
 from app.models.skill import Skill
@@ -55,3 +55,26 @@ def contact():
             flash(f"Thank you, {name}. Our SkillProof team has received your inquiry.", "success")
             return redirect(url_for("home.contact"))
     return render_template("contact.html")
+
+
+
+@home_bp.route("/health")
+def health():
+    return jsonify({"status": "ok", "application": "SkillProof"})
+
+
+@home_bp.route("/api/overview")
+def api_overview():
+    return jsonify(
+        {
+            "status": "ok",
+            "counts": {
+                "candidates": User.query.filter_by(role="candidate").count(),
+                "evaluators": User.query.filter_by(role="evaluator").count(),
+                "organizations": Organization.query.count(),
+                "skills": Skill.query.filter_by(is_active=True).count(),
+                "assessments": Assessment.query.filter_by(is_published=True).count(),
+                "verifications": SkillVerification.query.filter_by(status="verified").count(),
+            },
+        }
+    )
