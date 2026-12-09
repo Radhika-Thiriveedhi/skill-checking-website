@@ -7,7 +7,12 @@ from app.forms.evaluation_forms import EvaluationForm
 from app.models.assessment_attempt import AssessmentAttempt
 from app.models.evaluation import Evaluation
 from app.models.project_submission import ProjectSubmission
-from app.services.evaluation_service import evaluate_assessment_attempt, evaluate_project_submission
+from app.services.evaluation_service import (
+    evaluate_assessment_attempt,
+    evaluate_project_submission,
+    get_decision_distribution,
+    get_evaluator_average_score,
+)
 from app.utils.constants import ROLE_EVALUATOR, ROLE_ORG_ADMIN, ROLE_SUPER_ADMIN, RUBRIC_PRESETS
 from app.utils.decorators import role_required
 from app.utils.permissions import can_review_submission
@@ -148,3 +153,18 @@ def evaluation_history():
 def rubric_presets_api():
     """Expose standardized skill rubric templates as JSON for evaluator tools."""
     return jsonify({"count": len(RUBRIC_PRESETS), "domains": sorted(RUBRIC_PRESETS.keys()), "presets": RUBRIC_PRESETS})
+
+
+
+@evaluation_bp.route("/api/summary")
+@role_required(ROLE_EVALUATOR, ROLE_ORG_ADMIN, ROLE_SUPER_ADMIN)
+def evaluation_summary_api():
+    """Return evaluator-scoped rubric decision totals and personal mean score."""
+    dist = get_decision_distribution()
+    return jsonify(
+        {
+            "total": sum(dist.values()),
+            "decisions": dist,
+            "my_average_percentage": get_evaluator_average_score(current_user.id),
+        }
+    )
