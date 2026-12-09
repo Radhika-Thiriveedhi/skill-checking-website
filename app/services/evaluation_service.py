@@ -168,3 +168,13 @@ def evaluate_assessment_attempt(
     )
     db.session.commit()
     return evaluation
+
+
+
+def get_evaluation_backlog_counts() -> dict:
+    """Return pending practical submissions and descriptive attempts awaiting grading."""
+    subs = ProjectSubmission.query.filter(
+        ProjectSubmission.status.in_(["submitted", "under_review", "needs_improvement"])
+    ).count()
+    attempts = AssessmentAttempt.query.filter_by(status="submitted").count()
+    return {"pending_submissions": subs, "pending_attempts": attempts, "total_queue": subs + attempts}
