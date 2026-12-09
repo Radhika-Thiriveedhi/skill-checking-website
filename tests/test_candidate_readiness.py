@@ -58,3 +58,12 @@ def test_skill_details_api_and_404(client, app):
     body = ok.get_json()
     assert body["skill_id"] == sk_id and "passing_threshold" in body
     assert client.get("/skills/999999/api/details").status_code == 404
+
+
+
+def test_normalize_github_url_cleans_trailing_slash_and_rejects_xss():
+    from app.utils.validators import normalize_github_url
+
+    assert normalize_github_url(" https://github.com/org/repo/ ") == "https://github.com/org/repo"
+    assert normalize_github_url("javascript:alert(1)") == ""
+    assert normalize_github_url("") == ""
