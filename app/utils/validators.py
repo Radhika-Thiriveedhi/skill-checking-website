@@ -48,3 +48,14 @@ def validate_score_bounds(value: float, max_value: float) -> float:
     except (TypeError, ValueError):
         return 0.0
     return max(0.0, min(numeric, float(max_value)))
+
+
+
+def sanitize_csv_cell(value) -> str:
+    """Neutralize spreadsheet formula triggers (=, +, -, @, tab, CR) in exported CSV cells."""
+    if value is None:
+        return ""
+    text = str(value)
+    if text and text[0] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + text
+    return text
