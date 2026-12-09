@@ -39,3 +39,10 @@ def test_missing_certificate_lookup_and_revocation_invalidates_cert(client, app)
         from extensions import db
 
         assert db.session.get(Certificate, cert_id).is_valid is False
+
+
+
+def test_certificate_list_and_404_routes(client):
+    login_as(client, "rohan.deshmukh@example.com", "Candidate@123")
+    assert client.get("/certificates/").status_code == 200
+    assert client.get("/certificates/999999").status_code == 404
