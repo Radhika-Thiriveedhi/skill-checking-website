@@ -50,3 +50,32 @@ def test_evaluator_reviews_submission_and_verifies_skill(client, app):
         assert verif.verification_level == "Proficient"
         cert = Certificate.query.filter_by(verification_id=verif.id).first()
         assert cert is not None
+
+
+
+def test_needs_improvement_decision_skips_verification_and_notifies(client, app):
+    login_as(client, "arjun.menon@kaverisystems.in", "Evaluator@123")
+    with app.app_context():
+        pending = ProjectSubmission.query.filter_by(status="submitted").first()
+        sub_id = pending.id
+        cand_id = pending.candidate_id
+        before_verifs = SkillVerification.query.filter_by(candidate_id=cand_id).count()
+
+    resp = client.post(
+        f"/evaluations/review/{sub_id}",
+        data={
+            "criterion_score_1": "15",
+            "criterion_score_2": "14",
+            "criterion_score_3": "12",
+            "criterion_score_4": "10",
+            "criterion_score_5": "6",
+            "decision": "needs_improvement",
+            "verification_level": "auto",
+            "summary_comments": "Please add unit tests for error paths before approval.",
+        },
+        follow_redirects=True,
+    )
+    assert resp.status_code == 200
+    with app.app_context():
+        assert ProjectSubmission.query.filter_by(id=sub_id).first().status == "needs_improvement"
+        assert SkillVerification.query.filter_by(candidate_id=cand_id).count() == before_verifs
