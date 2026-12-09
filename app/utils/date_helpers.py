@@ -74,3 +74,11 @@ def minutes_remaining(expires_at: Optional[datetime], now: Optional[datetime] = 
     ref = now or utc_now()
     secs = max(0, int((expires_at - ref).total_seconds()))
     return (secs + 59) // 60 if secs > 0 else 0
+
+
+
+def format_iso_utc(dt: Optional[datetime]) -> str:
+    """Format an optional UTC datetime as a Z-suffixed ISO-8601 timestamp string."""
+    if not dt:
+        return ""
+    return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
