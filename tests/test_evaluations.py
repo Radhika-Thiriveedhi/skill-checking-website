@@ -79,3 +79,32 @@ def test_needs_improvement_decision_skips_verification_and_notifies(client, app)
     with app.app_context():
         assert ProjectSubmission.query.filter_by(id=sub_id).first().status == "needs_improvement"
         assert SkillVerification.query.filter_by(candidate_id=cand_id).count() == before_verifs
+
+
+
+def test_evaluate_assessment_attempt_descriptive_grading(app):
+    from app.models import Assessment, User
+    from app.services.assessment_engine import save_candidate_answer, start_attempt, submit_attempt
+    from app.services.evaluation_service import evaluate_assessment_attempt
+
+    with app.app_context():
+        ev_user = User.query.filter_by(email="arjun.menon@kaverisystems.in").first()
+        cand = User.query.filter_by(email="dev.kulkarni@example.com").first()
+        ass = Assessment.query.first()
+        desc_q = next((q for q in ass.questions if q.question_type != "mcq"), None)
+        att = start_attempt(ass, cand.id)
+        if desc_q:
+            save_candidate_answer(att, desc_q.id, answer_text="Use idempotency keys and backoff.")
+        submit_attempt(att)
+        marks_map = {str(desc_q.id): float(desc_q.marks)} if desc_q else {}
+        notes_map = {str(desc_q.id): "Clear explanation"} if desc_q else {}
+        evaluation = evaluate_assessment_attempt(
+            attempt=att,
+            evaluator_id=ev_user.id,
+            marks_map=marks_map,
+            notes_map=notes_map,
+            decision="approved",
+            summary_comments="Strong architectural grasp.",
+            verify_skill_flag=False,
+        )
+        assert evaluation.decision == "approved" and att.status == "graded"
