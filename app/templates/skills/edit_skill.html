@@ -1,10 +1,11 @@
 {% extends "base.html" %}
+{% from "partials/_ui_macros.html" import render_centered_card %}
 {% from "partials/_form_macros.html" import render_skill_fields %}
 {% block title %}Edit {{ skill.name }} · SkillProof{% endblock %}
 {% block page_heading %}Edit Skill · {{ skill.name }}{% endblock %}
 
 {% block app_content %}
-<div class="row justify-content-center"><div class="col-lg-7"><div class="sp-card p-4">
+{% call render_centered_card("col-lg-7", "p-4") %}
   <form method="POST">
     {{ form.hidden_tag() }}
     {{ render_skill_fields(form) }}
@@ -13,5 +14,5 @@
       <a href="{{ url_for('skills.skill_details', skill_id=skill.id) }}" class="btn btn-warm">Cancel</a>
     </div>
   </form>
-</div></div></div>
+{% endcall %}
 {% endblock %}

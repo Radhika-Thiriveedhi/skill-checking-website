@@ -1,11 +1,10 @@
 {% extends "base.html" %}
+{% from "partials/_ui_macros.html" import render_centered_card %}
 {% block title %}Edit Profile · SkillProof{% endblock %}
 {% block page_heading %}Edit Your Profile{% endblock %}
 
 {% block app_content %}
-<div class="row justify-content-center">
-  <div class="col-lg-8">
-    <div class="sp-card p-4 p-md-5">
+{% call render_centered_card("col-lg-8", "p-4 p-md-5") %}
       <form method="POST" enctype="multipart/form-data">
         {{ form.hidden_tag() }}
         {% if mode == 'candidate' %}
@@ -45,7 +44,5 @@
           <a href="{{ url_for('dashboard.index') }}" class="btn btn-warm">Cancel</a>
         </div>
       </form>
-    </div>
-  </div>
-</div>
+{% endcall %}
 {% endblock %}
