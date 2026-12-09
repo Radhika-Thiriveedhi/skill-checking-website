@@ -192,6 +192,7 @@ def get_decision_distribution() -> dict[str, int]:
 
 
 def _mean_rounded(values: list[float]) -> float:
+    """Compute 1-decimal arithmetic mean or 0.0 for empty sequences."""
     return round(sum(values) / len(values), 1) if values else 0.0
 
 
