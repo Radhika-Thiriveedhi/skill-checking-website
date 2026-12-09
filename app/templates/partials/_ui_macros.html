@@ -26,3 +26,11 @@
   <span class="sp-badge sp-badge-pine">{{ v.score_achieved|round(1) }}%</span>
 </div>
 {% endmacro %}
+
+{% macro render_stat_row(items, default_col="col-6 col-lg-3") %}
+<div class="row g-3 mb-4">
+  {% for label, value, variant in items %}
+    {{ render_stat_tile(label, value, variant, default_col) }}
+  {% endfor %}
+</div>
+{% endmacro %}
