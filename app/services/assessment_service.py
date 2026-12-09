@@ -95,3 +95,11 @@ def create_practical_task(form_data: dict, creator_id: int) -> PracticalTask:
     log_activity(creator_id, "created_practical_task", "practical_task", task.id, task.title)
     db.session.commit()
     return task
+
+
+
+def get_assessment_completion_metrics() -> dict:
+    """Return total, published, and draft assessment counts."""
+    total = Assessment.query.count()
+    published = Assessment.query.filter_by(is_published=True).count()
+    return {"total": total, "published": published, "draft": total - published}
