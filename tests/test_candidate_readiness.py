@@ -14,3 +14,11 @@ def test_compute_candidate_readiness_and_skill_ratio(app):
 
         ratio = get_verified_skill_ratio(rohan.id)
         assert ratio["claimed"] >= ratio["verified"] >= 0
+
+
+
+def test_readiness_handles_unknown_candidate_id(app):
+    with app.app_context():
+        empty_score = compute_candidate_readiness_score(999999)
+        assert empty_score["readiness_score"] == 0 and empty_score["tier"] == "In Progress"
+        assert get_verified_skill_ratio(999999) == {"claimed": 0, "verified": 0, "verification_ratio": 0.0}
