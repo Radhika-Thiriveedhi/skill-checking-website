@@ -178,3 +178,13 @@ def get_evaluation_backlog_counts() -> dict:
     ).count()
     attempts = AssessmentAttempt.query.filter_by(status="submitted").count()
     return {"pending_submissions": subs, "pending_attempts": attempts, "total_queue": subs + attempts}
+
+
+
+def get_decision_distribution() -> dict[str, int]:
+    """Return counts of recorded evaluations grouped by rubric decision."""
+    counts = {"approved": 0, "needs_improvement": 0, "rejected": 0}
+    for row in Evaluation.query.all():
+        key = row.decision or "needs_improvement"
+        counts[key] = counts.get(key, 0) + 1
+    return counts
