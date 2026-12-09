@@ -15,3 +15,15 @@ def test_evaluator_decision_distribution_and_mean_score(app):
         mean_score = get_evaluator_average_score(ev.id)
         assert 0.0 <= mean_score <= 100.0
         assert get_evaluator_average_score(999999) == 0.0
+
+
+
+def test_skill_pass_summary_handles_populated_and_missing_skill(app):
+    with app.app_context():
+        sk = Skill.query.first()
+        summary = get_skill_pass_summary(sk.id)
+        assert summary["skill_id"] == sk.id
+        assert summary["verified_count"] >= 0
+
+        missing = get_skill_pass_summary(999999)
+        assert missing == {"skill_id": 999999, "verified_count": 0, "average_score": 0.0}
