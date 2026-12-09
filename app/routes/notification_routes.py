@@ -1,9 +1,9 @@
 """In-app notification center routes."""
 
-from flask import Blueprint, redirect, render_template, url_for
+from flask import Blueprint, jsonify, redirect, render_template, url_for
 from flask_login import current_user, login_required
 from app.models.notification import Notification
-from app.services.notification_service import mark_all_read, mark_notification_read
+from app.services.notification_service import get_unread_summary, mark_all_read, mark_notification_read
 
 notification_bp = Blueprint("notifications", __name__, url_prefix="/notifications")
 
@@ -29,3 +29,11 @@ def mark_read(notif_id: int):
 def mark_all():
     mark_all_read(current_user.id)
     return redirect(url_for("notifications.notification_list"))
+
+
+
+@notification_bp.route("/api/unread-count")
+@login_required
+def unread_count_api():
+    """Return unread and total notifications JSON for the signed-in user."""
+    return jsonify(get_unread_summary(current_user.id))
