@@ -1,6 +1,7 @@
 """Cryptographic tokens and unique human-readable verification codes."""
 
 import secrets
+import re
 import string
 from datetime import datetime, timezone
 from flask import current_app
@@ -39,3 +40,23 @@ def verify_reset_token(token: str, max_age: int = 3600):
         return serializer.loads(token, salt="skillproof-password-reset", max_age=max_age)
     except (BadSignature, SignatureExpired):
         return None
+
+
+
+def is_valid_verification_code_format(code: str) -> bool:
+    """Validate structured SkillProof verification and certificate ID prefixes."""
+    clean = (code or "").strip().upper()
+    return bool(re.match(r"^(SPV|SP)-\d{4}-[A-Z0-9]{2,4}-[A-Z0-9]{4,5}$", clean))
+
+
+def mask_email_for_display(email: str) -> str:
+    """Mask middle characters of email local-part while retaining domain visibility."""
+    clean = (email or "").strip()
+    if "@" not in clean:
+        return clean
+    local, domain = clean.split("@", 1)
+    if len(local) <= 2:
+        masked_local = local[0] + "*" * max(1, len(local) - 1)
+    else:
+        masked_local = local[:2] + "*" * (len(local) - 2)
+    return f"{masked_local}@{domain}"
