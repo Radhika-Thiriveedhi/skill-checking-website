@@ -82,18 +82,10 @@ def edit_profile():
                 if meta:
                     profile.resume_path = meta["file_path"]
 
-            if form.avatar.data and getattr(form.avatar.data, "filename", ""):
-                meta, err = save_uploaded_file(
-                    form.avatar.data,
-                    current_app.config["AVATAR_UPLOAD_FOLDER"],
-                    ALLOWED_IMAGE_EXTENSIONS,
-                    prefix=f"avatar_u{current_user.id}",
-                )
-                if err:
-                    flash(err, "danger")
-                    return render_template("profile/edit_profile.html", form=form, mode="candidate", profile=profile)
-                if meta:
-                    current_user.avatar_path = meta["stored_filename"]
+            avatar_err = _apply_avatar_upload(form)
+            if avatar_err:
+                flash(avatar_err, "danger")
+                return render_template("profile/edit_profile.html", form=form, mode="candidate", profile=profile)
 
             log_activity(current_user.id, "updated_profile", "user", current_user.id, "Updated candidate profile")
             db.session.commit()
@@ -122,24 +114,32 @@ def edit_profile():
         profile.credentials_summary = (form.credentials_summary.data or "").strip()
         profile.bio = (form.bio.data or "").strip()
 
-        if form.avatar.data and getattr(form.avatar.data, "filename", ""):
-            meta, err = save_uploaded_file(
-                form.avatar.data,
-                current_app.config["AVATAR_UPLOAD_FOLDER"],
-                ALLOWED_IMAGE_EXTENSIONS,
-                prefix=f"avatar_u{current_user.id}",
-            )
-            if err:
-                flash(err, "danger")
-                return render_template("profile/edit_profile.html", form=form, mode="evaluator", profile=profile)
-            if meta:
-                current_user.avatar_path = meta["stored_filename"]
+        avatar_err = _apply_avatar_upload(form)
+        if avatar_err:
+            flash(avatar_err, "danger")
+            return render_template("profile/edit_profile.html", form=form, mode="evaluator", profile=profile)
 
         log_activity(current_user.id, "updated_profile", "user", current_user.id, "Updated evaluator profile")
         db.session.commit()
         flash("Profile saved successfully.", "success")
         return redirect(url_for("profile.evaluator_profile"))
     return render_template("profile/edit_profile.html", form=form, mode="evaluator", profile=profile)
+
+
+def _apply_avatar_upload(form) -> str | None:
+    if not form.avatar.data or not getattr(form.avatar.data, "filename", ""):
+        return None
+    meta, err = save_uploaded_file(
+        form.avatar.data,
+        current_app.config["AVATAR_UPLOAD_FOLDER"],
+        ALLOWED_IMAGE_EXTENSIONS,
+        prefix=f"avatar_u{current_user.id}",
+    )
+    if err:
+        return err
+    if meta:
+        current_user.avatar_path = meta["stored_filename"]
+    return None
 
 
 @profile_bp.route("/public/<string:username>")
