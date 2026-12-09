@@ -1,0 +1,29 @@
+"""Regression tests for evaluator telemetry, skill pass metrics, and assessment stats."""
+from app.models import Assessment, Skill, User
+from app.services.evaluation_service import get_decision_distribution, get_evaluator_average_score
+from app.services.skill_service import get_skill_pass_summary
+from tests.conftest import login_as
+
+
+def test_evaluator_decision_distribution_and_mean_score(app):
+    with app.app_context():
+        dist = get_decision_distribution()
+        assert sum(dist.values()) >= 1
+        assert set(["approved", "needs_improvement", "rejected"]).issubset(dist.keys())
+
+        ev = User.query.filter_by(email="arjun.menon@kaverisystems.in").first()
+        mean_score = get_evaluator_average_score(ev.id)
+        assert 0.0 <= mean_score <= 100.0
+        assert get_evaluator_average_score(999999) == 0.0
+
+
+
+def test_skill_pass_summary_handles_populated_and_missing_skill(app):
+    with app.app_context():
+        sk = Skill.query.first()
+        summary = get_skill_pass_summary(sk.id)
+        assert summary["skill_id"] == sk.id
+        assert summary["verified_count"] >= 0
+
+        missing = get_skill_pass_summary(999999)
+        assert missing == {"skill_id": 999999, "verified_count": 0, "average_score": 0.0}
