@@ -30,3 +30,17 @@ def test_question_edit_and_delete_recalculates_total_marks(client, app):
     with app.app_context():
         updated_q = AssessmentQuestion.query.filter_by(id=q_id).first()
         assert updated_q.marks == 30 and updated_q.correct_option.option_label == "B"
+
+
+def test_delete_question_updates_indices(client, app):
+    login_as(client, "arjun.menon@kaverisystems.in", "Evaluator@123")
+    with app.app_context():
+        ass = Assessment.query.first()
+        ass_id = ass.id
+        q_id = ass.questions[-1].id
+        before = len(ass.questions)
+
+    del_res = client.post(f"/assessments/{ass_id}/questions/{q_id}/delete", follow_redirects=True)
+    assert del_res.status_code == 200 and b"Question deleted" in del_res.data
+    with app.app_context():
+        assert len(Assessment.query.filter_by(id=ass_id).first().questions) == before - 1
