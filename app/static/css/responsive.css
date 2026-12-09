@@ -25,3 +25,22 @@
     padding: 0.65rem 1rem;
   }
 }
+
+
+@media print {
+  .sp-sidebar,
+  .sp-topbar,
+  .btn,
+  .sp-footer {
+    display: none !important;
+  }
+  .sp-main {
+    width: 100% !important;
+    padding: 0 !important;
+  }
+  .sp-card,
+  .sp-verified-seal {
+    box-shadow: none !important;
+    border-color: #999999 !important;
+  }
+}
