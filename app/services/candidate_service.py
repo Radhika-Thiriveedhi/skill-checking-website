@@ -131,4 +131,5 @@ def compute_candidate_readiness_score(candidate_id: int) -> dict:
         "valid_certificates": certs,
         "graded_attempts": graded,
         "readiness_score": score,
+        "tier": "Verified Ready" if score >= 60 else "In Progress",
     }
