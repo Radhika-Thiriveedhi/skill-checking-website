@@ -92,3 +92,11 @@ def test_all_primary_routes_render_across_roles(client):
         "/reports/organization",
     ]:
         assert client.get(path).status_code == 200, f"Admin route failed: {path}"
+
+
+
+def test_role_switch_via_login_helper(client):
+    login_as(client, "rohan.deshmukh@example.com", "Candidate@123")
+    assert client.get("/dashboard/candidate").status_code == 200
+    login_as(client, "admin@skillproof.io", "Admin@123")
+    assert client.get("/dashboard/admin").status_code == 200
