@@ -276,3 +276,17 @@ a:hover { color: var(--sp-terracotta); }
 }
 .sp-footer a { color: #E7E5E4; }
 .sp-footer a:hover { color: #FDBA74; }
+
+
+/* Accessibility keyboard focus visibility */
+:focus-visible {
+  outline: 2px solid var(--sp-pine);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
