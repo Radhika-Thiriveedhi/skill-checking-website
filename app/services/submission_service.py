@@ -119,7 +119,7 @@ def update_project_submission(
 
 
 def summarize_submission_bundle(submission: ProjectSubmission) -> dict:
-    """Summarize file counts, byte footprint, and status metadata for a submission."""
+    """Compute submission attachment count, total byte size, and status summary."""
     total_bytes = sum(int(f.file_size or 0) for f in (submission.files or []))
     return {
         "submission_id": submission.id,
