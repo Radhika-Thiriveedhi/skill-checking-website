@@ -37,3 +37,11 @@ def test_candidate_readiness_and_attempt_history_apis(client):
 
     h_res = client.get("/attempts/api/my-history")
     assert h_res.status_code == 200 and "attempts" in h_res.get_json()
+
+
+
+def test_attempt_history_items_include_attempt_number(client):
+    login_as(client, "rohan.deshmukh@example.com", "Candidate@123")
+    data = client.get("/attempts/api/my-history").get_json()
+    for item in data["attempts"]:
+        assert "attempt_number" in item and "percentage" in item
