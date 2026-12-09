@@ -1,5 +1,6 @@
 """Authentication, multi-role registration, demo switching, and password reset routes."""
 
+from urllib.parse import urlparse
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required, login_user, logout_user
 from extensions import db
@@ -65,7 +66,15 @@ def login():
             db.session.commit()
             login_user(user, remember=form.remember_me.data)
             next_page = request.args.get("next")
-            if next_page and next_page.startswith("/"):
+            parsed_next = urlparse(next_page) if next_page else None
+            if (
+                next_page
+                and parsed_next
+                and not parsed_next.netloc
+                and not parsed_next.scheme
+                and next_page.startswith("/")
+                and not next_page.startswith("//")
+            ):
                 return redirect(next_page)
             return redirect(url_for("dashboard.index"))
     return render_template("auth/login.html", form=form)
