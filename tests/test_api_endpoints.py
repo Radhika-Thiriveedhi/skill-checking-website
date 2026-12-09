@@ -65,3 +65,29 @@ def test_admin_overview_json_api_enforces_rbac(client):
     login_as(client, "admin@skillproof.io", "Admin@123")
     res = client.get("/admin/api/overview")
     assert res.status_code == 200 and res.get_json()["users"] >= 7
+
+
+
+def test_notifications_feedback_and_tasks_api_endpoints(client):
+    assert client.get("/notifications/api/unread-count").status_code == 302
+    assert client.get("/feedback/api/summary").status_code == 302
+
+    login_as(client, "rohan.deshmukh@example.com", "Candidate@123")
+    notif = client.get("/notifications/api/unread-count")
+    assert notif.status_code == 200 and "unread" in notif.get_json()
+
+    fb = client.get("/feedback/api/summary")
+    assert fb.status_code == 200 and "received" in fb.get_json()
+
+    tasks = client.get("/tasks/api/catalog")
+    assert tasks.status_code == 200 and tasks.get_json()["count"] >= 3
+
+
+
+def test_assignments_summary_api_rbac(client):
+    login_as(client, "rohan.deshmukh@example.com", "Candidate@123")
+    assert client.get("/assignments/api/summary").status_code == 403
+
+    login_as(client, "arjun.menon@kaverisystems.in", "Evaluator@123")
+    res = client.get("/assignments/api/summary")
+    assert res.status_code == 200 and "by_status" in res.get_json()
