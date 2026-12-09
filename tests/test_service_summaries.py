@@ -48,3 +48,8 @@ def test_certificate_revoked_status_query_handles_empty(app):
     with app.app_context():
         revoked = list_certificates_by_status(is_valid=False, limit=5)
         assert isinstance(revoked, list)
+
+
+
+def test_validate_rubric_weights_rejects_partial_sum():
+    assert validate_rubric_weights([{"max_marks": 50}, {"max_marks": 30}]) == (False, 80)
