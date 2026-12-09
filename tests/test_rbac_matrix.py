@@ -27,3 +27,13 @@ def test_candidate_blocked_from_evaluator_and_admin_endpoints(client):
         "/admin/activity-logs",
     ):
         assert client.get(path).status_code == 403
+
+
+def test_org_admin_and_evaluator_cannot_mutate_super_admin_controls(client):
+    login_as(client, "arjun.menon@kaverisystems.in", "Evaluator@123")
+    assert client.post("/admin/users/5/toggle").status_code == 403
+    assert client.post("/admin/organizations/1/verify").status_code == 403
+
+    login_as(client, "meera.nair@kaverisystems.in", "OrgAdmin@123")
+    assert client.get("/dashboard/admin").status_code == 403
+    assert client.post("/admin/users/5/role", data={"role": "evaluator"}).status_code == 403
