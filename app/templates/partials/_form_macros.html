@@ -1,0 +1,74 @@
+{% macro render_field(field, col_class="col-12", placeholder="", rows=None, is_select=False, extra_class="") %}
+<div class="{{ col_class }}">
+  {{ field.label(class="form-label") }}
+  {% set base_cls = ("form-select" if is_select else "form-control") + (" " + extra_class if extra_class else "") %}
+  {% if is_select %}
+    {{ field(class=base_cls) }}
+  {% elif rows %}
+    {{ field(class=base_cls, rows=rows, placeholder=placeholder) }}
+  {% elif placeholder %}
+    {{ field(class=base_cls, placeholder=placeholder) }}
+  {% else %}
+    {{ field(class=base_cls) }}
+  {% endif %}
+  {% for err in field.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+</div>
+{% endmacro %}
+
+{% macro render_password_pair(password_field, confirm_field) %}
+{{ render_field(password_field, "col-md-6") }}
+{{ render_field(confirm_field, "col-md-6") }}
+{% endmacro %}
+
+{% macro render_user_identity_fields(form, email_col="col-12") %}
+{{ render_field(form.full_name, "col-md-6") }}
+{{ render_field(form.username, "col-md-6") }}
+{{ render_field(form.email, email_col) }}
+{% endmacro %}
+
+{% macro render_assessment_fields(form) %}
+<div class="row g-3">
+  {{ render_field(form.title, "col-12", "e.g. Practical Python & Defensive Engineering") }}
+  {{ render_field(form.skill_id, "col-md-6", is_select=True) }}
+  {{ render_field(form.organization_id, "col-md-6", is_select=True) }}
+  {{ render_field(form.difficulty, "col-md-3", is_select=True) }}
+  {{ render_field(form.duration_minutes, "col-md-3") }}
+  {{ render_field(form.total_marks, "col-md-3") }}
+  {{ render_field(form.passing_marks, "col-md-3") }}
+  {{ render_field(form.description, "col-12", rows="2") }}
+  {{ render_field(form.instructions, "col-12", rows="2") }}
+  <div class="col-md-6"><div class="form-check">{{ form.is_published(class="form-check-input") }} {{ form.is_published.label(class="form-check-label") }}</div></div>
+  <div class="col-md-6"><div class="form-check">{{ form.allow_retake(class="form-check-input") }} {{ form.allow_retake.label(class="form-check-label") }}</div></div>
+</div>
+{% endmacro %}
+
+{% macro render_question_fields(form, submit_label, cancel_url) %}
+<form method="POST">
+  {{ form.hidden_tag() }}
+  <div class="row g-3">
+    {{ render_field(form.question_type, "col-md-4", is_select=True) }}
+    {{ render_field(form.section_title, "col-md-5", "e.g. Core Language") }}
+    {{ render_field(form.marks, "col-md-3") }}
+    {{ render_field(form.prompt, "col-12", rows="3") }}
+    {{ render_field(form.code_context, "col-12", "Optional code snippet...", rows="3", extra_class="font-mono") }}
+  </div>
+  <div id="mcqOptionsPanel" class="mt-4 sp-sand-panel p-3">
+    <div class="fw-semibold small mb-2">Multiple Choice Options</div>
+    <div class="row g-2">
+      {{ render_field(form.option_a, "col-md-6") }}
+      {{ render_field(form.option_b, "col-md-6") }}
+      {{ render_field(form.option_c, "col-md-6") }}
+      {{ render_field(form.option_d, "col-md-6") }}
+      {{ render_field(form.correct_option, "col-md-6 mt-2", is_select=True) }}
+    </div>
+  </div>
+  <div id="descriptiveHintsPanel" class="mt-4 sp-sand-panel p-3" style="display:none;">
+    {{ form.expected_keywords.label(class="form-label") }}{{ form.expected_keywords(class="form-control") }}
+  </div>
+  <div class="mt-3">{{ form.explanation.label(class="form-label") }}{{ form.explanation(class="form-control", rows="2") }}</div>
+  <div class="mt-4 d-flex gap-2">
+    <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+    <a href="{{ cancel_url }}" class="btn btn-warm">Cancel</a>
+  </div>
+</form>
+{% endmacro %}
