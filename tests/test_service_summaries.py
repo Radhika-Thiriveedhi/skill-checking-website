@@ -39,3 +39,12 @@ def test_verification_timeline_certificates_and_notification_summary(app):
 
         notif = get_unread_summary(rohan.id)
         assert notif["total"] == notif["unread"] + notif["read"]
+
+
+
+def test_certificate_revoked_status_query_handles_empty(app):
+    from app.services.certificate_service import list_certificates_by_status
+
+    with app.app_context():
+        revoked = list_certificates_by_status(is_valid=False, limit=5)
+        assert isinstance(revoked, list)
