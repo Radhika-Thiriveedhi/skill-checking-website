@@ -40,3 +40,10 @@ def test_candidate_blocked_from_exporting_another_candidate_report(client, app):
     login_as(client, "rohan.deshmukh@example.com", "Candidate@123")
     assert client.get(f"/reports/export/candidate/{other_id}").status_code == 403
     assert client.get("/reports/assessment").status_code == 403
+
+
+
+def test_report_dashboard_renders_for_candidate(client):
+    login_as(client, "rohan.deshmukh@example.com", "Candidate@123")
+    assert client.get("/reports/candidate").status_code == 200
+    assert client.get("/reports/candidate/999999").status_code == 403
