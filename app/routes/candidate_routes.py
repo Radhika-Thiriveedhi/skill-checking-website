@@ -5,7 +5,12 @@ from flask_login import current_user, login_required
 from extensions import db
 from app.models.skill import Skill
 from app.models.user import User
-from app.services.candidate_service import get_candidate_summary, search_candidates
+from app.services.candidate_service import (
+    compute_candidate_readiness_score,
+    get_candidate_summary,
+    get_verified_skill_ratio,
+    search_candidates,
+)
 from app.utils.constants import ROLE_EVALUATOR, ROLE_ORG_ADMIN, ROLE_SUPER_ADMIN
 from app.utils.decorators import role_required
 from app.utils.permissions import can_view_candidate_report
@@ -76,3 +81,13 @@ def api_candidate_list():
             ],
         }
     )
+
+
+
+@candidate_bp.route("/api/readiness")
+@login_required
+def my_readiness_api():
+    """Return portfolio readiness index and verified-skill ratio for the signed-in user."""
+    readiness = compute_candidate_readiness_score(current_user.id)
+    readiness["skill_coverage"] = get_verified_skill_ratio(current_user.id)
+    return jsonify(readiness)
