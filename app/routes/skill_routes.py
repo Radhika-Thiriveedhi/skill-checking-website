@@ -150,4 +150,5 @@ def skill_details_api(skill_id: int):
     summary = get_skill_pass_summary(skill.id)
     summary["name"] = skill.name
     summary["difficulty_level"] = skill.difficulty_level
+    summary["passing_threshold"] = skill.passing_score_threshold
     return jsonify(summary)
