@@ -1,4 +1,4 @@
-"""End-to-end runtime verification script for SkillProof Flask app."""
+"""Isolated end-to-end smoke verification runner for SkillProof."""
 import os
 import sys
 

@@ -3,7 +3,7 @@
 ## Public & Diagnostic Endpoints
 - `GET /health` — Application readiness status payload (`{"status": "ok"}`).
 - `GET /api/overview` — Platform skill, organization, assessment, and verification counts.
-- `GET /skills/api/catalog` & `GET /skills/api/categories` — Active skill directory.
+- `GET /skills/api/list` & `GET /skills/api/categories` — Active skill directory.
 - `GET /organizations/api/list` & `GET /organizations/<id>/api/stats` — Organization metrics.
 - `GET /certificates/api/verify/<code>` — Public credential lookup and validity check.
 

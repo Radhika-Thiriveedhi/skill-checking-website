@@ -62,7 +62,7 @@ def main() -> int:
         for item in issues:
             print(f"[FAIL] {item}")
         return 1
-    print("Quality & security audit passed cleanly.")
+    print("Quality, security, and policy audit passed cleanly.")
     return 0
 
 
