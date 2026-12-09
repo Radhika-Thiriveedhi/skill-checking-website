@@ -9,7 +9,7 @@ from app.models.project_submission import ProjectSubmission
 from app.models.submission_file import SubmissionFile
 from app.services.submission_service import create_project_submission, update_project_submission
 from app.utils.file_handler import resolve_safe_path
-from app.utils.route_helpers import extract_submission_payload
+from app.utils.route_helpers import extract_submission_payload, flash_form_errors
 
 submission_bp = Blueprint("submissions", __name__, url_prefix="/submissions")
 
@@ -51,6 +51,8 @@ def submit_project(task_id: int | None = None):
         else:
             flash(f"Project submission v{submission.version_number} received for review!", "success")
             return redirect(url_for("submissions.submission_details", submission_id=submission.id))
+    elif form.is_submitted():
+        flash_form_errors(form)
 
     selected_task = db.session.get(PracticalTask, task_id or form.task_id.data) if (task_id or form.task_id.data) else None
     return render_template("submissions/submit_project.html", form=form, selected_task=selected_task)

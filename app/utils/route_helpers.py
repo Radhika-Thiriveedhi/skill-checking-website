@@ -1,3 +1,4 @@
+from flask import flash
 """Shared form payload extractors and role-scoped ORM query helpers."""
 
 
@@ -66,3 +67,11 @@ def extract_submission_payload(form, include_task: bool = False) -> dict:
     if include_task:
         payload["task_id"] = form.task_id.data
     return payload
+
+
+
+def flash_form_errors(form, category: str = "danger") -> None:
+    """Flash every WTForms validation message so rejected uploads give explicit UI feedback."""
+    for _, errors in form.errors.items():
+        for err in errors:
+            flash(err, category)
