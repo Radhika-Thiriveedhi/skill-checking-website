@@ -15,6 +15,19 @@ from app.utils.constants import RUBRIC_PRESETS
 from app.utils.date_helpers import utc_now
 
 
+def _make_assessment(**attrs) -> Assessment:
+    """Build an intermediate 20-minute published assessment with standard defaults."""
+    defaults = {
+        "difficulty": "Intermediate",
+        "duration_minutes": 20,
+        "total_marks": 30,
+        "passing_marks": 20,
+        "is_published": True,
+    }
+    defaults.update(attrs)
+    return Assessment(**defaults)
+
+
 def seed_demo_data() -> None:
     """Populate initial organizations, users, skills, assessments, and evaluations if DB is empty."""
     if User.query.first() is not None:
@@ -202,7 +215,7 @@ def seed_demo_data() -> None:
     ])
 
     # 5. Assessments & Questions
-    ass_python = Assessment(
+    ass_python = _make_assessment(
         title="Practical Python & Defensive Engineering",
         slug="practical-python-defensive-engineering",
         description="Evaluates core Python fluency, exception handling, data structures, and clean modular problem solving.",
@@ -210,13 +223,11 @@ def seed_demo_data() -> None:
         organization_id=org_kaveri.id,
         skill_id=sk_python.id,
         created_by=eval_python.id,
-        difficulty="Intermediate",
         duration_minutes=25,
         total_marks=40,
         passing_marks=26,
-        is_published=True,
     )
-    ass_sql = Assessment(
+    ass_sql = _make_assessment(
         title="Relational SQL Modeling & Window Analytics",
         slug="relational-sql-modeling-window-analytics",
         description="Covers relational joins, aggregation traps, indexing selectivity, and analytical window functions.",
@@ -224,13 +235,8 @@ def seed_demo_data() -> None:
         organization_id=org_northstar.id,
         skill_id=sk_sql.id,
         created_by=eval_sql.id,
-        difficulty="Intermediate",
-        duration_minutes=20,
-        total_marks=30,
-        passing_marks=20,
-        is_published=True,
     )
-    ass_flask = Assessment(
+    ass_flask = _make_assessment(
         title="Flask Web Architecture & Security Fundamentals",
         slug="flask-web-architecture-security",
         description="Tests application factory patterns, SQLAlchemy session boundaries, CSRF safety, and file upload hardening.",
@@ -238,11 +244,6 @@ def seed_demo_data() -> None:
         organization_id=org_kaveri.id,
         skill_id=sk_flask.id,
         created_by=eval_python.id,
-        difficulty="Intermediate",
-        duration_minutes=20,
-        total_marks=30,
-        passing_marks=20,
-        is_published=True,
     )
     db.session.add_all([ass_python, ass_sql, ass_flask])
     db.session.flush()
