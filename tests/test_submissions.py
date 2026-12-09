@@ -63,7 +63,7 @@ def test_submission_blocks_disallowed_file_and_cross_candidate_download(client, 
         content_type="multipart/form-data",
         follow_redirects=True,
     )
-    assert bad.status_code == 200 and b"Submit Practical Project Evidence" in bad.data
+    assert bad.status_code == 200 and b"Allowed formats" in bad.data
     with app.app_context():
         assert ProjectSubmission.query.filter_by(title="Suspicious Upload Check").first() is None
         from werkzeug.datastructures import FileStorage
