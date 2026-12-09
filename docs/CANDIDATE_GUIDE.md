@@ -11,3 +11,5 @@
 - `GET /attempts/api/my-history` — Timed assessment scores and pass outcomes.
 - `GET /skills/<id>/api/details` — Skill passing threshold and benchmark verification stats.
 - `GET /certificates/api/verify/<code>` — Shareable public proof of certification validity.
+
+- Candidate track APIs and validators verified via automated pytest suite.
