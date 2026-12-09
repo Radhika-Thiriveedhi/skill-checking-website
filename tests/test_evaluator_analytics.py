@@ -60,3 +60,8 @@ def test_assessment_stats_api_metrics_and_404(client, app):
     data = ok.get_json()
     assert data["assessment_id"] == ass_id and data["question_count"] >= 1
     assert client.get("/assessments/999999/api/stats").status_code == 404
+
+
+
+def test_assessment_stats_api_requires_authentication(client):
+    assert client.get("/assessments/1/api/stats").status_code == 302
