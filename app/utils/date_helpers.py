@@ -56,3 +56,21 @@ def parse_date_input(value: Optional[str]) -> Optional[datetime]:
 def add_days(days: int) -> datetime:
     """Return UTC datetime offset by given number of days."""
     return utc_now() + timedelta(days=days)
+
+
+
+def is_within_window(dt: Optional[datetime], days: int, now: Optional[datetime] = None) -> bool:
+    """Return True when timestamp lies within `days` prior to reference `now`."""
+    if dt is None:
+        return False
+    ref = now or utc_now()
+    return max(0, (ref - dt).days) <= max(0, int(days))
+
+
+def minutes_remaining(expires_at: Optional[datetime], now: Optional[datetime] = None) -> int:
+    """Compute whole remaining minutes before expiry timestamp (never negative)."""
+    if expires_at is None:
+        return 0
+    ref = now or utc_now()
+    secs = max(0, int((expires_at - ref).total_seconds()))
+    return (secs + 59) // 60 if secs > 0 else 0
