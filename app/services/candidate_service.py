@@ -116,3 +116,19 @@ def get_verified_skill_holders(skill_id: int) -> list:
         .order_by(User.full_name.asc())
         .all()
     )
+
+
+
+def compute_candidate_readiness_score(candidate_id: int) -> dict:
+    """Compute a 0-100 readiness index combining verified skills, certificates, and graded attempts."""
+    verified = SkillVerification.query.filter_by(candidate_id=candidate_id, status="verified").count()
+    certs = Certificate.query.filter_by(candidate_id=candidate_id, is_valid=True).count()
+    graded = AssessmentAttempt.query.filter_by(candidate_id=candidate_id, status="graded").count()
+    score = min(100, verified * 25 + certs * 15 + graded * 10)
+    return {
+        "candidate_id": candidate_id,
+        "verified_skills": verified,
+        "valid_certificates": certs,
+        "graded_attempts": graded,
+        "readiness_score": score,
+    }
