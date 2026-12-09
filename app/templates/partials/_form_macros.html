@@ -72,3 +72,25 @@
   </div>
 </form>
 {% endmacro %}
+
+
+{% macro render_organization_fields(form) %}
+<div class="row g-3">
+  {{ render_field(form.name, "col-md-6") }}
+  {{ render_field(form.industry, "col-md-6") }}
+  {{ render_field(form.location, "col-md-6") }}
+  {{ render_field(form.contact_email, "col-md-6") }}
+  {{ render_field(form.website, "col-12") }}
+  {{ render_field(form.description, "col-12", rows="3") }}
+</div>
+{% endmacro %}
+
+{% macro render_skill_fields(form) %}
+<div class="row g-3">
+  {{ render_field(form.category_id, "col-md-6", is_select=True) }}
+  {{ render_field(form.name, "col-md-6") }}
+  {{ render_field(form.difficulty_level, "col-md-6", is_select=True) }}
+  {{ render_field(form.passing_score_threshold, "col-md-6") }}
+  {{ render_field(form.description, "col-12", rows="3") }}
+</div>
+{% endmacro %}
