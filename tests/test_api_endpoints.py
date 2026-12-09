@@ -51,3 +51,9 @@ def test_public_certificate_verification_json_api(client):
     assert ok.status_code == 200 and ok.get_json()["valid"] is True
     missing = client.get("/certificates/api/verify/SP-2026-NOPE-0000")
     assert missing.status_code == 404 and missing.get_json()["valid"] is False
+
+
+def test_verifications_list_json_api(client):
+    login_as(client, "rohan.deshmukh@example.com", "Candidate@123")
+    res = client.get("/verification/api/list")
+    assert res.status_code == 200 and res.get_json()["count"] >= 1
