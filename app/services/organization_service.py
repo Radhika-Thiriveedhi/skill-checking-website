@@ -94,3 +94,17 @@ def get_organization_stats(org_id: int) -> dict:
         "assessments_count": assessments_count,
         "verifications_count": verifications_count,
     }
+
+
+
+def get_organization_readiness_summary(org_id: int) -> dict:
+    """Return evaluator, candidate, and verification readiness metrics for an organization."""
+    stats = get_organization_stats(org_id)
+    evaluators = OrganizationMember.query.filter_by(organization_id=org_id, role_in_org="evaluator", status="active").count()
+    candidates = OrganizationMember.query.filter_by(organization_id=org_id, role_in_org="candidate", status="active").count()
+    return {
+        **stats,
+        "active_evaluators": evaluators,
+        "active_candidates": candidates,
+        "is_ready": evaluators >= 1 and stats["assessments_count"] >= 1,
+    }
