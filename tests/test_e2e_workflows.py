@@ -73,3 +73,27 @@ def test_e2e_candidate_to_certified_verification_journey(client, app):
     client.get("/auth/logout")
     pub = client.get(f"/certificates/api/verify/{cert_code}")
     assert pub.status_code == 200 and pub.get_json()["valid"] is True
+
+
+def test_e2e_admin_governance_org_onboarding_and_role_change(client, app):
+    login_as(client, "meera.nair@kaverisystems.in", "OrgAdmin@123")
+    client.post(
+        "/organizations/add",
+        data={
+            "name": "Malabar Tech Guild",
+            "industry": "Software Craft",
+            "location": "Kochi",
+            "contact_email": "guild@malabar.example.com",
+            "description": "Peer engineering reviews.",
+        },
+        follow_redirects=True,
+    )
+    login_as(client, "admin@skillproof.io", "Admin@123")
+    with app.app_context():
+        from app.models import User
+
+        dev_user = User.query.filter_by(email="dev.kulkarni@example.com").first()
+        dev_id = dev_user.id
+    res = client.post(f"/admin/users/{dev_id}/role", data={"role": "evaluator"}, follow_redirects=True)
+    assert res.status_code == 200 and b"Evaluator" in res.data
+    assert client.get("/admin/api/overview").status_code == 200
