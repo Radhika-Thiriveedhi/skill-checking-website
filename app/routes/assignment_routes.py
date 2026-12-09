@@ -77,7 +77,7 @@ def assignment_details(assignment_id: int):
 @assignment_bp.route("/api/summary")
 @role_required(ROLE_EVALUATOR, ROLE_ORG_ADMIN, ROLE_SUPER_ADMIN)
 def assignment_summary_api():
-    """Return assessment assignment counts grouped by status."""
+    """Return role-restricted assessment assignment counts broken down by status."""
     rows = AssessmentAssignment.query.all()
     counts = {}
     for row in rows:
