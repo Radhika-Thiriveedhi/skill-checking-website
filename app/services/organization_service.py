@@ -100,8 +100,8 @@ def get_organization_stats(org_id: int) -> dict:
 def get_organization_readiness_summary(org_id: int) -> dict:
     """Compute active evaluator/candidate headcounts and readiness flag for an organization."""
     stats = get_organization_stats(org_id)
-    evaluators = OrganizationMember.query.filter_by(organization_id=org_id, role_in_org="evaluator", status="active").count()
-    candidates = OrganizationMember.query.filter_by(organization_id=org_id, role_in_org="candidate", status="active").count()
+    evaluators = OrganizationMember.query.filter_by(organization_id=org_id, member_role="evaluator", status="active").count()
+    candidates = OrganizationMember.query.filter_by(organization_id=org_id, member_role="candidate", status="active").count()
     return {
         **stats,
         "active_evaluators": evaluators,
