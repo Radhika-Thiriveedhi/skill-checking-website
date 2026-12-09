@@ -1,6 +1,6 @@
 """Skill verification records, badge details, and verification audit routes."""
 
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 from extensions import db
 from app.models.skill_verification import SkillVerification
@@ -53,3 +53,28 @@ def revoke(verification_id: int):
     if revoke_verification(verification_id, current_user.id, reason):
         flash("Verification record revoked.", "info")
     return redirect(url_for("verification.verification_history"))
+
+
+
+@verification_bp.route("/api/list")
+@login_required
+def api_verification_list():
+    query = SkillVerification.query.filter_by(status="verified")
+    if current_user.role == "candidate":
+        query = query.filter_by(candidate_id=current_user.id)
+    records = query.order_by(SkillVerification.verified_at.desc()).all()
+    return jsonify(
+        {
+            "count": len(records),
+            "verifications": [
+                {
+                    "id": v.id,
+                    "code": v.verification_code,
+                    "skill": v.skill.name if v.skill else "",
+                    "level": v.verification_level,
+                    "score": v.score_achieved,
+                }
+                for v in records
+            ],
+        }
+    )
